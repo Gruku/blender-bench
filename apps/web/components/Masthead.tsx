@@ -4,11 +4,12 @@ import { newestContestant } from "@/lib/runsData";
 import { contestantLabel } from "@/lib/contestantLabel";
 import { yieldToFlush } from "@/lib/yieldToFlush";
 
-export type NavKey = "home" | "leaderboard" | "gallery" | "sandbox" | "tasks" | "vote" | "runs" | "about" | "evals" | "tx" | "splats";
+export type NavKey = "home" | "leaderboard" | "models" | "gallery" | "sandbox" | "tasks" | "vote" | "runs" | "about" | "evals" | "tx" | "splats";
 
 const ITEMS: { key: NavKey; href: string; label: string }[] = [
   { key: "home", href: "/", label: "Home" },
   { key: "leaderboard", href: "/leaderboard", label: "Leaderboard" },
+  { key: "models", href: "/models", label: "Models" },
   { key: "gallery", href: "/gallery", label: "Gallery" },
   { key: "sandbox", href: "/sandbox", label: "Sandbox" },
   { key: "tasks", href: "/tasks", label: "Tasks" },

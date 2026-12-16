@@ -5,6 +5,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { aggregate, listRuns, listArchivedRuns } from "@/lib/runsData";
 import { votesPerRun } from "@/lib/votesData";
 import { contestantLabel } from "@/lib/contestantLabel";
+import { modelHref } from "@/lib/modelPage";
 import { runShortLabel, formatStampDate } from "@/lib/runLabel";
 import StatTiles from "@/components/StatTiles";
 import AnimatedTaskIcon from "@/components/AnimatedTaskIcon";
@@ -102,7 +103,7 @@ export default function RunLog() {
                               <td>{formatStampDate(run.stamp)}</td>
                               <td>{run.task} <AnimatedTaskIcon animated={animated.has(run.task)} /></td>
                               <td>{run.promptVersion}</td>
-                              <td>{contestantLabel(run.contestant)}</td>
+                              <td><Link href={modelHref(run.contestant)}>{contestantLabel(run.contestant)}</Link></td>
                               <td>{run.status}</td>
                               <td>{run.doneDeclared ? "✓" : "✗"}</td>
                               <td>{fmtCost(run.costUsd)}</td>
@@ -142,7 +143,7 @@ export default function RunLog() {
                                 </td>
                                 <td>{formatStampDate(run.stamp)}</td>
                                 <td>{run.task} <AnimatedTaskIcon animated={animated.has(run.task)} /></td>
-                                <td>{contestantLabel(run.contestant)}</td>
+                                <td><Link href={modelHref(run.contestant)}>{contestantLabel(run.contestant)}</Link></td>
                                 <td>{run.status}</td>
                                 <td>
                                   <span className="archive-badge">ARCHIVED</span>

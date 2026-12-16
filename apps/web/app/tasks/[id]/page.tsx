@@ -12,6 +12,7 @@ import { isAnimatedTask, taskKinds } from "@/lib/taskKinds";
 import { referenceUrls } from "@/lib/taskReferences";
 import { getTask, runsForTask, listBlocks, composePrompt, taskPromptVersion } from "@/lib/tasksData";
 import { contestantLabel } from "@/lib/contestantLabel";
+import { modelHref } from "@/lib/modelPage";
 import { runShortLabel } from "@/lib/runLabel";
 import { listRuns, variantSources } from "@/lib/runsData";
 import { listRatingVotes } from "@/lib/ratingVotes";
@@ -275,7 +276,7 @@ export default async function TaskDetail({ params }: { params: Promise<{ id: str
                         <Link href={`/runs/${run.id}`}>{runShortLabel(run)}</Link>
                       </td>
                       <td>{run.promptVersion}{run.promptVersion !== currentPromptVersion ? ` → latest ${currentPromptVersion}` : ""}</td>
-                      <td>{contestantLabel(run.contestant)}</td>
+                      <td><Link href={modelHref(run.contestant)}>{contestantLabel(run.contestant)}</Link></td>
                       {isVariant && (
                         <td>
                           {run.variant ? (sources.get(run.id)?.source ? <Link href={`/runs/${sources.get(run.id)!.source!.id}`}>source run</Link> : "not available") : "—"}

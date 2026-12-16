@@ -1,6 +1,7 @@
 // User intent: the leaderboard's main reading, a table whose rating column shows the number, how sure it is (+/-) and a
 // whisker on one shared axis, so overlapping models read as ties at a glance instead of a false strict order.
 import Link from "next/link";
+import { modelHref } from "@/lib/modelPage";
 import { contestantLabel, providerColor, providerForContestant } from "@/lib/contestantLabel";
 import { domainPct, halfWidth, type RatingInterval } from "@/lib/ratingIntervals";
 import type { StandingRow } from "@/lib/standings";
@@ -43,7 +44,7 @@ export default function LeaderboardTable({ rows, domain }: { rows: BoardRow[]; d
                 <tr key={row.contestant} className={row.provisional ? "prov" : undefined}>
                   <td>{row.provisional ? <span className="b8-prov">prov</span> : i + 1}</td>
                   <td className="b8-name">
-                    {contestantLabel(row.contestant)}
+                    <Link href={modelHref(row.contestant)} title="Every run of this model">{contestantLabel(row.contestant)}</Link>
                     {row.compare && (
                       <Link className="b8-cmp" href={row.compare}>
                         compare &rarr;
