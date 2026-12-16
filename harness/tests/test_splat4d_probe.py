@@ -118,6 +118,9 @@ def env(tmp_path, monkeypatch):
     for var in ("FAKE_NO_MOTION", "FAKE_ENV_FAIL", "FAKE_TRAIN", "FAKE_BENCH", "FAKE_PSNR", "FAKE_BLANK",
                 splat.WORK_DIR_ENV, splat.JOB_ID_ENV):
         monkeypatch.delenv(var, raising=False)
+    # Even a sub-50 ms fake training run needs a nonzero rounded time for the fallback.
+    from itertools import count
+    monkeypatch.setattr(sp, "time", types.SimpleNamespace(time=count(step=0.2).__next__))
     # The fake trainer reports a fake GPU. Sample it without requiring a host GPU.
     monkeypatch.setattr(splat._VramPeak, "_sample", lambda self: setattr(self, "peak_mb", 5000))
     monkeypatch.setattr(splat, "MIN_FREE_GB_RUNS_DRIVE", 0.0)
