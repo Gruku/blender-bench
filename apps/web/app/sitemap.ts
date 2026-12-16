@@ -7,10 +7,11 @@ import { SITE_URL } from "@/lib/site";
 import { runArtifacts } from "@/lib/artifacts";
 import { imageUrl } from "@/lib/imageUrl";
 import { stampDate } from "@/lib/runLabel";
+import { groupByModel } from "@/lib/modelPage";
 
 export const dynamic = "force-dynamic";
 
-const STATIC_PATHS = ["", "/leaderboard", "/vote", "/gallery", "/runs", "/tasks", "/methodology", "/about"];
+const STATIC_PATHS = ["", "/leaderboard", "/vote", "/gallery", "/runs", "/tasks", "/models", "/methodology", "/about"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const runs = listRuns().filter((r) => r.status === "ok");
@@ -33,6 +34,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const task of listTasks()) {
     if (task.status === "calibration") continue;
     entries.push({ url: `${SITE_URL}/tasks/${task.id}`, lastModified: taskDate.get(task.id), changeFrequency: "weekly", priority: 0.6 });
+  }
+  for (const [model, list] of groupByModel(runs)) {
+    const newest = list.map((r) => stampDate(r.stamp)).filter((d): d is Date => !!d).sort((a, b) => b.getTime() - a.getTime())[0];
+    entries.push({ url: `${SITE_URL}/models/${encodeURIComponent(model)}`, lastModified: newest, changeFrequency: "weekly", priority: 0.7 });
   }
   for (const run of runs) {
     const picture = imageUrl(runArtifacts(run).frames[0], 1280);

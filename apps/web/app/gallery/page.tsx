@@ -10,6 +10,7 @@ import { listTasks, animatedTaskIds } from "@/lib/tasksData";
 import AnimatedTaskIcon from "@/components/AnimatedTaskIcon";
 import { resolveRunId, compareHref } from "@/lib/compare";
 import { contestantLabel } from "@/lib/contestantLabel";
+import { modelHref } from "@/lib/modelPage";
 import { runShortLabel } from "@/lib/runLabel";
 import GalleryTaskPicker from "@/components/GalleryTaskPicker";
 import { buildSceneEntries } from "@/lib/sceneEntries";
@@ -166,7 +167,7 @@ export default async function Gallery({
                         </div>
                       </Link>
                       <div className="gal-meta">
-                        <span className="who">{contestantLabel(run.contestant)}</span>
+                        <Link prefetch={false} className="who" href={modelHref(run.contestant)} title="Every run of this model">{contestantLabel(run.contestant)}</Link>
                         {run.status !== "ok" ? (
                           <span className="b4-pill sel">{run.status.toUpperCase()}</span>
                         ) : (

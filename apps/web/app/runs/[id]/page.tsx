@@ -14,6 +14,7 @@ import { runArtifacts } from "@/lib/artifacts";
 import { videoDownloads } from "@/lib/runDownloads";
 import VideoDownloadLinks from "@/components/VideoDownloadLinks";
 import { contestantLabel } from "@/lib/contestantLabel";
+import { modelHref } from "@/lib/modelPage";
 import { formatStampDate, retiredRunPath, runShortLabel } from "@/lib/runLabel";
 import { compareHref } from "@/lib/compare";
 import RunSlotStage from "@/components/RunSlotStage";
@@ -308,7 +309,7 @@ export default async function RunDetail({ params, searchParams }: { params: Prom
         <div className="bench-wrap" style={{ margin: 0 }}>
           <div className="scrollx">
             <div style={{ minWidth: 320 }}>
-              <h1 className="run-detail-model">{label}</h1>
+              <h1 className="run-detail-model"><Link href={modelHref(run.contestant)} title="Every run of this model">{label}</Link></h1>
               <div className="run-detail-task">
                 Task: <Link href={`/tasks/${run.task}`}>{taskIdLabel(run.task)}</Link><AnimatedTaskIcon animated={animated} />
                 {!run.variant && (
