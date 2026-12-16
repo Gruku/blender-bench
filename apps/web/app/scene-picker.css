@@ -1,0 +1,87 @@
+/* User intent: the scene picker (Sandbox + Gallery) reads like the rest of the site's Era E chrome and stays solid:
+   no hover motion, no shadows, no side rails; selection = tinted fill + full border. Phone: the panel is a full-screen sheet. */
+.sp-ctl { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer;
+          padding: 3px 8px 3px 3px; color: #26262c; font: 12px Consolas, monospace; min-height: 44px;
+          background: #d8d8de; border: 1px solid; border-color: #6c6c74 #e4e4ec #e4e4ec #6c6c74; }
+.sp-ctl:hover { background: #e4e4ea; }
+.sp-ctl:focus-visible, .sp-panel :focus-visible { outline: 2px solid var(--b4-sel, #ee7d1f); outline-offset: 1px; }
+.sp-ctl-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.sp-ctl-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.sp-ctl-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #4a4a52; font: 10px Tahoma, Verdana, sans-serif; }
+.sp-ctl-go { font: 700 10px Tahoma, Verdana, sans-serif; letter-spacing: 0.06em; color: #1c1c22; white-space: nowrap;
+             background: linear-gradient(#d6d6de, #ababb3); border: 1px solid #6f6f77; border-radius: 9px; padding: 2px 9px 3px; }
+.gal-picker-row .sp-ctl { max-width: 560px; }
+
+.sp-thumb { position: relative; display: block; overflow: hidden; background: #2c2c30 center / cover no-repeat;
+            border: 1px solid #6c6c74; border-radius: 4px; aspect-ratio: 16 / 10; }
+.sp-thumb img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sp-thumb-sm { flex: none; width: 64px; height: 40px; aspect-ratio: auto; }
+.sp-nothumb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+              font: 700 10px Tahoma, Verdana, sans-serif; letter-spacing: 0.08em; color: #9a9ba0; }
+.sp-thumb-sm .sp-nothumb { font-size: 9px; }
+
+.sp-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(20, 20, 28, 0.55);
+               display: flex; align-items: center; justify-content: center; padding: 16px; }
+.sp-panel { display: flex; flex-direction: column; width: min(1040px, 100%); height: min(780px, 100%);
+            background: #9e9ea6; border: 1px solid #5f5f67; color: #1c1c22; }
+.sp-head { display: flex; align-items: center; gap: 12px; padding: 6px 10px;
+           background: linear-gradient(#d0d0d8, #aeaeb6); border-bottom: 1px solid #74747c; }
+.sp-head b { letter-spacing: 0.08em; }
+.sp-count { margin-left: auto; font: 10px Consolas, monospace; color: #3a3a42; }
+.sp-search { padding: 8px 10px 4px; background: #a4a4ac; }
+.sp-search input { width: 100%; box-sizing: border-box; font: 14px Consolas, monospace; padding: 7px 10px; color: #26262c;
+                   background: #e8e8ee; border: 1px solid; border-color: #6c6c74 #e4e4ec #e4e4ec #6c6c74; }
+.sp-filters { padding: 2px 10px 8px; background: #a4a4ac; border-bottom: 1px solid #74747c; display: flex; flex-direction: column; gap: 5px; }
+.sp-frow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.sp-flbl { width: 58px; flex: none; font: 700 9px Tahoma, Verdana, sans-serif; letter-spacing: 0.1em; color: #3a3a42; }
+.sp-frow .b4-btn { cursor: pointer; font: 11px Tahoma, Verdana, sans-serif; text-transform: uppercase; }
+.sp-frow .b4-btn small { font-size: 9px; color: #4a4a52; }
+.sp-frow .b4-btn:hover { background: linear-gradient(#e2e2ea, #b8b8c0); }
+.sp-frow .b4-btn.on, .sp-frow .b4-btn.on:hover { background: linear-gradient(#8fa898, #a3bcac); }
+.sp-close { cursor: pointer; }
+.sp-body { flex: 1; min-height: 0; overflow-y: auto; background: #9e9ea6; padding: 8px 10px 12px; }
+.sp-group + .sp-group { margin-top: 12px; }
+.sp-group-h { margin: 0 0 6px; padding: 3px 8px; font: 700 10px Tahoma, Verdana, sans-serif; letter-spacing: 0.08em;
+              color: #5a3610; background: rgba(216, 178, 60, 0.18); border: 1px solid #b59b3a; border-radius: 4px; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+.sp-card { position: relative; display: flex; flex-direction: column; gap: 3px; cursor: pointer; padding: 6px;
+           background: var(--b4-panel, #c0c0c8); border: 1px solid #82828a; border-radius: 8px; color: #1c1c22; }
+.sp-card:hover { background: #cdcdd5; }
+.sp-card.act { outline: 2px solid var(--b4-sel, #ee7d1f); outline-offset: 1px; }
+.sp-card.sel, .sp-card.sel:hover { background: #e9d2b4; border-color: #b5610f; }
+.sp-card.internal { background: #b9b9c1; }
+.sp-badges { position: absolute; top: 10px; right: 10px; display: flex; gap: 3px; }
+.sp-badge { display: inline-flex; align-items: center; padding: 1px 5px; font: 700 9px Consolas, monospace;
+            background: rgba(0, 0, 0, 0.7); color: #e8e8ee; border: 1px solid #55575c; }
+.sp-title { font-weight: 700; font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
+.sp-sub { font: 10px Consolas, monospace; color: #3a3a42; }
+.sp-tags { display: flex; flex-wrap: wrap; gap: 3px; min-height: 0; }
+.sp-tag { font: 700 9px Tahoma, Verdana, sans-serif; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 8px; border: 1px solid #74747c; background: #dcdce4; }
+.sp-tag.cur { background: #f0a860; border-color: #b5610f; color: #241200; }
+.sp-tag.warn { background: #ecdca0; border-color: #b59b3a; color: #5a3610; }
+.sp-tag.ok { background: #c9dccd; border-color: #5c7a66; color: #1d3a29; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.sp-empty { padding: 28px 10px; text-align: center; color: #26262c; font: 12px Tahoma, Verdana, sans-serif; }
+.sp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 10px;
+           background: #a4a4ac; border-top: 1px solid #74747c; font: 11px Tahoma, Verdana, sans-serif; }
+.sp-foot .b4-btn { cursor: pointer; }
+.sp-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.sp-note, .sp-legend { color: #3a3a42; }
+.sp-keys { margin-left: auto; font: 10px Consolas, monospace; color: #3a3a42; }
+
+@media (max-width: 600px) {
+  .sp-backdrop { padding: 0; }
+  .sp-panel { width: 100%; height: 100dvh; max-height: 100dvh; border: 0; }
+  .sp-head { padding: 8px; }
+  .sp-close { min-height: 38px; }
+  .sp-search input { font-size: 16px; padding: 9px 10px; } /* 16px keeps iOS from zooming on focus */
+  .sp-frow.sp-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; }
+  .sp-frow.sp-chips > * { flex: none; }
+  .sp-frow .b4-btn { min-height: 36px; }
+  .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .sp-keys { display: none; }
+  .sp-toggle { padding: 4px 0; }
+  .sp-ctl { min-height: 52px; }
+  /* Sandbox: bench.css gives PREV/NEXT 40% each on a phone; the picker takes the full first line so its title shows. */
+  .cmp-scene-row .sp-ctl { flex: 1 1 100%; order: -1; }
+  .sp-ctl-go { display: none; }
+}

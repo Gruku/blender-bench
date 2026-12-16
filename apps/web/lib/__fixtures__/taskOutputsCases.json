@@ -1,0 +1,44 @@
+[
+  {
+    "deliverable": "scene",
+    "glb": false,
+    "splat": true,
+    "video": false,
+    "splat4d": false,
+    "gatesVoteOnSplat": true
+  },
+  {
+    "deliverable": "glb",
+    "glb": true,
+    "splat": true,
+    "video": false,
+    "splat4d": false,
+    "gatesVoteOnSplat": false
+  },
+  {
+    "deliverable": "scene",
+    "capturesVideo": true,
+    "glb": false,
+    "splat": true,
+    "video": true,
+    "splat4d": false,
+    "gatesVoteOnSplat": false
+  },
+  {
+    "deliverable": "glb",
+    "capturesVideo": true,
+    "glb": true,
+    "splat": true,
+    "video": true,
+    "splat4d": false,
+    "gatesVoteOnSplat": false
+  },
+  {
+    "deliverable": "video",
+    "glb": false,
+    "splat": false,
+    "video": true,
+    "splat4d": true,
+    "gatesVoteOnSplat": false
+  }
+]

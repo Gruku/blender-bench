@@ -1,0 +1,39 @@
+{
+  "run_id": "demo-scene__openai-gpt-5.6-luna__raw__r1__20260101-000100",
+  "task": "demo-scene",
+  "model": "openai/gpt-5.6-luna",
+  "harness": "raw",
+  "status": "ok",
+  "done_declared": false,
+  "tool_calls": 20,
+  "turns": 21,
+  "tokens_in": 8000,
+  "tokens_out": 1200,
+  "cost_usd": 0.4,
+  "duration_s": 200,
+  "errors": [],
+  "vision_used": false,
+  "images_delivered": 0,
+  "asset_providers": [],
+  "capture": {},
+  "system_prompt_id": "blender-bench",
+  "system_prompt_version": "v5",
+  "harness_prompt_version": "raw-v1",
+  "category_system_prompt_id": null,
+  "category_system_prompt_version": null,
+  "prompt_blocks": [
+    {
+      "id": "build-request-open",
+      "version": "v2"
+    },
+    {
+      "id": "no-version"
+    },
+    {
+      "version": "v9"
+    },
+    "nope",
+    null,
+    42
+  ]
+}

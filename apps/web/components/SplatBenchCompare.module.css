@@ -1,0 +1,48 @@
+/* User intent: the splat variant compare page is a full-window tool: viewers fill the screen edge to edge with no gaps,
+   and the numbers stay folded away until asked for. */
+.root { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: auto auto auto auto 1fr; grid-template-columns: minmax(0, 1fr); background: #1b1c1e; color: #d9dadc; font: 11px Consolas, monospace; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; background: #2a2b2e; border-bottom: 1px solid #45474b; }
+.bar b { font-size: 12px; letter-spacing: .06em; }
+.run { opacity: .6; margin-right: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 30vw; }
+.spacer { flex: 1; }
+.btn { border: 1px solid #5a5c61; background: #35373a; color: #d9dadc; padding: 4px 9px; font: 700 10px Consolas, monospace; cursor: pointer; text-decoration: none; }
+.btn:hover { background: #404246; }
+.btnOn { background: #4a3a1c; border-color: #ee7d1f; color: #ffd9a8; }
+.btnOn:hover { background: #57441f; }
+.stage { position: relative; min-height: 0; }
+.grid { position: absolute; inset: 0; display: grid; gap: 2px; background: #111; }
+.cell { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: grid; grid-template-rows: 1fr auto; background: #1b1c1e; }
+.view { position: relative; min-height: 0; }
+.view :global(.viewer) { height: 100%; }
+.cap { display: flex; gap: 12px; align-items: baseline; padding: 4px 9px; background: #2a2b2e; white-space: nowrap; overflow: hidden; }
+.cap b { color: #fff; }
+.cap span { opacity: .75; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.best { margin-left: auto; flex-shrink: 0; padding: 2px 8px; min-width: 48px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:disabled:hover { background: #35373a; }
+.empty { display: grid; place-items: center; height: 100%; opacity: .6; }
+.info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; max-height: 60%; overflow: auto; background: #232427; border-top: 1px solid #ee7d1f; padding: 8px 12px 12px; }
+.info h2 { margin: 0 0 6px; font: 700 10px Consolas, monospace; letter-spacing: .06em; opacity: .8; }
+.info table { border-collapse: collapse; width: 100%; }
+.info th, .info td { padding: 4px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid #3a3c40; }
+.info th { border-bottom-color: #6a6c71; font-weight: 700; opacity: .8; }
+.info th:first-child, .info td:first-child { text-align: left; }
+.baseRow { background: #2e3034; }
+.track { height: 10px; min-width: 120px; background: #111; border: 1px solid #45474b; }
+.fill { height: 100%; background: #8a9099; }
+.note { display: block; margin-top: 6px; opacity: .55; }
+.dim { opacity: .55; }
+.place { margin-right: 14px; opacity: 1 !important; }
+.gap { margin-top: 14px !important; }
+.tallies { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 8px; }
+.wrap { white-space: normal !important; text-align: left !important; opacity: .75; }
+.pos { min-width: 34px; }
+.rateNo { font-size: 13px !important; letter-spacing: 0 !important; color: #fff; }
+.strip { flex: 1 1 0; min-width: 120px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.strip .btn { flex-shrink: 0; }
+.nextBtn { min-width: 66px; }
+.keysBar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 2px 10px; background: #232427; border-bottom: 1px solid #45474b; opacity: .75; }
+.kbd { flex-shrink: 0; min-width: 16px; padding: 0 4px; text-align: center; border: 1px solid #5a5c61; background: #35373a; color: #d9dadc; font: 700 10px Consolas, monospace; }
+/* rank chip over a viewer: the key that ranks it, or the place it has; pointer-events none so it never blocks the camera */
+.badge { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 5; min-width: 22px; padding: 2px 7px; text-align: center; pointer-events: none; background: rgba(27, 28, 30, .7); border: 1px solid #5a5c61; color: #d9dadc; font: 700 12px Consolas, monospace; }
+.badgeOn { background: #4a3a1c; border-color: #ee7d1f; color: #ffd9a8; font-size: 18px; padding: 4px 12px; }

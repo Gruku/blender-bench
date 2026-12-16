@@ -1,0 +1,8 @@
+# Agent config, saved as bench-runner.toml next to the exe (first run writes it for you).
+hub_url = "https://runner.example.invalid/hub"
+runner_token = "<this runner's token from hub.toml>"
+console_url = "http://127.0.0.1:8765"
+# Folder of the extracted runner package: the agent runs and restarts its
+# setup-and-start-runner.ps1 and reads the console token from .runner/settings.json there.
+runner_dir = 'C:\blender-bench-runner'
+auto_update = true

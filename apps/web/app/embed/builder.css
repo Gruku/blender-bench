@@ -1,0 +1,22 @@
+/* User intent: styling for the /embed helper page, in the era chrome; usability first. */
+.emb-app { display: flex; gap: 12px; padding: 10px; align-items: flex-start; }
+.emb-side { flex: 0 0 380px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.emb-preview { flex: 1; min-width: 0; }
+.emb-lead, .emb-note { margin: 0; font-size: 11px; color: #1e1e1e; }
+.emb-note { font-size: 10px; color: #3a3a3a; }
+.emb-app code { font: 10px Consolas, monospace; background: #8e8e8e; padding: 0 3px; word-break: break-word; }
+.emb-form { display: flex; flex-direction: column; gap: 6px; }
+.emb-form label, .emb-row { display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
+.emb-row { flex-direction: row; align-items: center; gap: 6px; }
+.emb-row > span { margin-right: auto; }
+.emb-form label.emb-check { flex-direction: row; align-items: center; gap: 6px; }
+.emb-form select, .emb-form input[type="number"], .emb-form input:not([type]) { font: 12px Tahoma, Verdana, sans-serif; padding: 4px 6px; min-height: 30px; background: #d8d8d8; border: 1px solid; border-color: #404040 #e2e2e2 #e2e2e2 #404040; color: #0a0a0a; }
+.emb-check input { width: 16px; height: 16px; }
+.emb-snip-hd, .emb-prev-hd { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+.emb-snip-hd b { margin-right: auto; }
+.emb-prev-hd { margin-bottom: 6px; flex-wrap: wrap; }
+.emb-prev-hd span { margin-right: auto; font-size: 10px; color: #2e2e2e; }
+.emb-snip { width: 100%; font: 11px/1.4 Consolas, monospace; background: #45474b; color: #e4e5e8; border: 1px solid #3c3c3c; padding: 6px; resize: vertical; white-space: pre; overflow: auto; }
+.emb-app .bl-btn { min-height: 30px; }
+@media (max-width: 900px) { .emb-app { flex-direction: column; } .emb-side { flex-basis: auto; width: 100%; } .emb-preview { width: 100%; } }
+@media (max-width: 600px) { .emb-app { padding: 6px; } }

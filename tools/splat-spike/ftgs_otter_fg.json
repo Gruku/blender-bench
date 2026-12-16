@@ -1,0 +1,18 @@
+{
+  "sh_degree": 3,
+  "background": [
+    0,
+    0.6,
+    0
+  ],
+  "seed": 0,
+  "init": {
+    "points_per_frame": 3000
+  },
+  "growth": {
+    "n_max": 800000
+  },
+  "optim": {
+    "iterations": 30000
+  }
+}

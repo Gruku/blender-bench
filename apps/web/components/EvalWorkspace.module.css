@@ -1,0 +1,519 @@
+/* Every tab keeps the footer after its content. Only Run opts into a fixed
+   viewport shell so its matrix actions remain visible; the other tabs grow in
+   normal document flow and cannot collide with the site footer. */
+.evalShell { display: flex; flex-direction: column; min-height: 100dvh; }
+/* Desktop only: on narrow screens a viewport-locked shell squeezed the tabs and
+   matrix to nothing, so there the page scrolls and the action bar sticks instead. */
+@media (min-width: 851px) { .evalShell:has(.runTab) { height: 100dvh; } }
+.workspace { width: calc(100% - 32px); max-width: 2200px; min-height: 0; margin: 0 auto; display: flex; flex-direction: column; color: var(--ink, #16120d); font-family: Arial, sans-serif; }
+.workspace:not(.runTab) { flex: none; min-height: auto; }
+/* The run workspace fills the shell; its action bar stays visible while the
+   matrix handles overflow in the remaining space. */
+.runTab { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.topbar, .panelHead, .actions, .dialogHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.topbar { flex: none; padding: 8px 12px; border: 2px solid #242017; background: #ddd2ad; font-size: 12px; }
+.topTitle { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; min-width: 0; }
+.topTitle a { color: inherit; font: 700 10px monospace; overflow-wrap: anywhere; }
+.topActions { display: flex; align-items: center; gap: 10px; }
+.offline { flex: none; margin: 8px 0; border: 2px solid #7f1d1d; background: #fff1df; padding: 14px; color: #681313; }
+.offline code { display: block; margin-top: 8px; color: #242017; }
+/* Action feedback floats over the page so showing it never pushes the matrix down.
+   Tone by tint + full border: green for done, red for failed. */
+.notice { position: fixed; top: 12px; left: 12px; z-index: 120; width: min(560px, calc(100vw - 24px)); max-height: 40vh; overflow: auto; padding: 10px 12px; border: 2px solid #31563b; background: #e7f5d5; color: #1f3a25; display: flex; align-items: flex-start; gap: 10px; font: 12px/1.45 Arial, sans-serif; }
+.notice > b { flex: none; font: 800 10px/1.8 monospace; letter-spacing: .06em; }
+.notice > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.noticeError { border-color: #7f1d1d; background: #fff1df; color: #681313; }
+.notice button, .dialogHead button { border: 0; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: inherit; }
+.tabs { flex: none; display: flex; gap: 4px; margin-top: 10px; border-bottom: 3px solid #242017; }
+.tabs button { border: 2px solid #242017; border-bottom: 0; background: #b9b39c; padding: 9px 18px; font: 700 12px monospace; cursor: pointer; }
+.tabs .activeTab { background: #f2ead0; transform: translateY(3px); padding-bottom: 12px; }
+.panel { border: 3px solid #242017; border-top: 0; background: #f2ead0; min-height: 420px; padding: 16px; }
+/* The panel and matrix consume the remaining viewport height. The action bar is
+   a fixed flex item below the matrix, so its buttons are always visible. */
+.runPanel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.runPanel .matrixWrap { flex: 1 1 auto; max-height: none; min-height: 120px; }
+.panel h2, .panel h3 { margin: 0; font-family: monospace; letter-spacing: .08em; }
+.panel p { margin: 4px 0 0; font-size: 12px; opacity: .7; }
+.panelHead { margin-bottom: 16px; }
+.runHead { margin-bottom: 8px; }
+.runHead p { max-width: 980px; }
+.panelHeadActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.skip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #645f50; background: #fff9e7; padding: 7px 10px; font: 700 11px monospace; cursor: pointer; }
+
+/* Full-screen matrix: the same run panel promoted out of the page shell to fill
+   the viewport, so the matrix keeps its own filters and action bar rather than
+   being duplicated inside a separate dialog. */
+.fullscreenPanel { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100dvh; margin: 0; max-width: none; border: 0; box-shadow: none; }
+.modeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-bottom: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 10px monospace; opacity: .8; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border: 1px solid #8f8875; display: inline-block; }
+.swDone { background: #b8d993; }
+.swFailed { background: #efc7a4; }
+.swOutdated { background: #e5cf79; }
+.swActive { background: #a9c7d4; }
+.swNever { background: #e9e3cc; }
+.swSel { background: #e9e3cc; border-color: #242017 !important; border-width: 2px !important; }
+.swNa { background: #d7d1bd; }
+
+/* Task column filters: compact chip row; active facet values fill in, others
+   read as flat outlined chips. Filtered-out columns are removed, not muted. */
+.filterRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; padding: 8px 10px; border: 1px solid #8b8574; background: #e6dfc6; }
+.filterGroup { display: inline-flex; align-items: center; gap: 4px; }
+.filterGroup b { font: 700 9px monospace; letter-spacing: .06em; opacity: .7; margin-right: 2px; }
+.filterTitle { font: 800 10px monospace; letter-spacing: .06em; color: #242017; }
+.filterChip { border: 1px solid #8b8574; background: #ded7c0; color: #4a4636; font: 700 10px monospace; padding: 2px 7px; cursor: pointer; }
+.filterChip:hover { background: #d0c8ac; }
+.filterChipOn { border-color: #33471a; background: #33471a; color: #eef4d9; }
+.filterChipOn:hover { background: #2a3c14; }
+.clearFilters { border: 1px solid #7f1d1d; background: #fff1df; color: #681313; font: 700 9px monospace; padding: 3px 8px; cursor: pointer; }
+.filterCount { font: 10px monospace; opacity: .7; }
+.fleetNotice { border: 1px solid #8a6500; background: #f3df9b; color: #493a08; font: 10px/1.4 monospace; padding: 6px 9px; margin: 0 0 6px; }
+
+.matrixWrap { overflow: auto; overscroll-behavior: contain; max-height: 66vh; border: 2px solid #242017; background: #d7d0ba; }
+.matrix { border-collapse: separate; border-spacing: 0; min-width: 100%; font: 11px monospace; }
+.matrix th, .matrix td { border-right: 1px solid #8f8875; border-bottom: 1px solid #8f8875; }
+
+/* Task columns (header row, sticky at top). Top-aligned so the checkbox + scope
+   row lands at the same height in every column — bottom alignment let a taller
+   title shove its controls up out of line with its neighbours. */
+.taskHead { position: sticky; top: 0; z-index: 4; background: #a49e8b; padding: 6px 6px; min-width: 96px; max-width: 130px; vertical-align: top; text-align: center; }
+.taskHead input { cursor: pointer; }
+.taskHeadTop { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.taskHeadText { display: block; margin-top: 4px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+.taskHeadText small { display: block; opacity: .7; font-weight: 400; }
+
+/* Model rows (first column, sticky at left). The cell stays a real table-cell
+   so it keeps its place in the column model (a display:flex here pulls the cell
+   out of the table layout, which broke both the sticky corner and the filtered
+   column alignment); flex lives on an inner wrapper instead. */
+.modelCol { position: sticky; left: 0; z-index: 3; width: 220px; min-width: 210px; max-width: 240px; text-align: left; background: #c6bea5; padding: 7px 9px; }
+.modelColInner { display: flex; align-items: center; gap: 8px; }
+.modelCol input { cursor: pointer; flex: none; }
+.modelColText { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+.modelColText b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.modelColText small { display: block; opacity: .7; font-weight: 400; }
+/* Scope buttons: the only click-target for adding a model row or task column to
+   the active scope. Tinted, full-perimeter border (no colored left rail), no
+   hover motion, no shadow. Active = filled. */
+.scopeBtn { flex: none; border: 1px solid #6c7f4c; background: #dbe7bf; color: #33471a; font: 700 10px monospace; line-height: 1; padding: 2px 5px; cursor: pointer; }
+.scopeBtn:hover { background: #cddcac; }
+.scopeBtnOn { background: #33471a; color: #eef4d9; border-color: #33471a; }
+.scopeBtnOn:hover { background: #2a3c14; }
+
+/* Scope treatment: out-of-scope rows/columns/cells muted; a task explicitly in
+   the task-scope gets a tinted top border (structural, not a colored left rail). */
+.muted { opacity: .32; }
+/* In-scope task header: tinted fill + full-perimeter outline, no edge stripe. */
+.taskHead.scoped { background: #c9d6a8; outline: 2px solid #33471a; outline-offset: -2px; }
+.scopeTag { display: inline-flex; align-items: center; gap: 8px; padding: 2px 4px 2px 8px; border: 1px solid #6c7f4c; background: #eef4d9; color: #33471a; font-weight: 700; }
+.scopeTag button { border: 1px solid #33471a; background: #33471a; color: #eef4d9; font: 700 9px monospace; padding: 2px 6px; cursor: pointer; }
+
+/* Corner cell (sticky both axes). Kept a real table-cell — display:flex here
+   made it drop out of the row and fail its top-sticky on vertical scroll. */
+.corner { position: sticky; left: 0; top: 0; z-index: 6; width: 220px; background: #918b79; color: white; padding: 7px 9px; text-align: left; }
+.cornerInner { display: flex; align-items: center; gap: 8px; }
+.corner input { cursor: pointer; }
+.cornerLabel { font: 700 10px monospace; letter-spacing: .04em; }
+.cornerLabel small { display: block; margin-top: 2px; font-weight: 400; letter-spacing: 0; opacity: .8; }
+
+/* Cells: state via background + glyph; selection via full-perimeter border + badge */
+.cell { padding: 0; }
+.cellBtn { position: relative; width: 100%; min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 4px; border: 2px solid transparent; background: transparent; font: inherit; cursor: pointer; color: inherit; }
+.cellGlyph { font-size: 12px; line-height: 1; }
+.cellCount { font-size: 10px; opacity: .85; }
+.cellCost { font-size: 9px; font-weight: 700; }
+.stNever { background: #e9e3cc; color: #6b6455; }
+.stDone { background: #b8d993; color: #18340f; }
+.stFailed { background: #efc7a4; color: #6a2515; }
+.stOutdated { background: #e5cf79; color: #493a08; }
+.stActive { background: #a9c7d4; color: #16323d; }
+.stNa { background: #d7d1bd; color: #8c8672; cursor: default; }
+/* Selected: the state colour darkened by a tint layer, a full ink border and a filled check, so a
+   selection reads at a glance across a large matrix. */
+.selected { border-color: #242017; background-image: linear-gradient(rgba(36, 32, 23, .2), rgba(36, 32, 23, .2)); }
+.selBadge { position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; display: grid; place-items: center; background: #242017; color: #f2ead0; font-size: 9px; font-weight: 800; line-height: 1; }
+/* Action bar remains below the viewport-fitted matrix. */
+.actions { flex: 0 0 auto; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 2px solid #242017; background: #f2ead0; }
+.spacer { flex: 1; }
+.count { display: grid; gap: 2px; font: 11px monospace; text-align: right; }
+.estBreakdown { font: 10px monospace; opacity: .7; }
+.launchGroup { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 12px; }
+.launch { display: grid; gap: 2px; justify-items: end; }
+.launch small { font: 10px monospace; opacity: .8; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dangerBtn { border-color: #8b231c !important; background: #fff1df !important; color: #681313 !important; }
+.dangerBtn:hover { background: #f5c9ad !important; }
+.actions button:disabled { opacity: .45; cursor: not-allowed; }
+.emptyState { padding: 50px; text-align: center; font: 14px monospace; }
+/* Matrix empty state: keeps the workspace chrome (tabs, filters, actions) intact
+   when no task columns are visible — filtered to nothing, or the console down. */
+.matrixEmpty { padding: 60px 24px; text-align: center; font: 12px monospace; color: #4a4636; line-height: 1.6; }
+.matrixEmpty button { border: 1px solid #6c7f4c; background: #dbe7bf; color: #33471a; font: 700 10px monospace; padding: 3px 9px; margin-left: 4px; cursor: pointer; }
+.matrixEmpty button:hover { background: #cddcac; }
+.jobList { display: grid; gap: 6px; margin: 10px 0 24px; }
+.job { display: grid; grid-template-columns: 100px minmax(120px, 1fr) minmax(120px, 1fr) minmax(150px, 2fr) 80px; gap: 10px; align-items: center; padding: 10px; border: 1px solid #686253; background: #ded7c0; font: 12px monospace; }
+.liveProgress { grid-column: 1 / -1; display: grid; gap: 6px; padding: 10px; border: 1px solid #778b64; background: #edf1dc; }
+.liveProgress > div:first-child { display: flex; justify-content: space-between; gap: 12px; color: #29401d; }
+.liveProgress > div:first-child span { font-weight: 700; }
+.liveProgress small { display: flex; flex-wrap: wrap; gap: 6px 18px; color: #3e4935; }
+.progressTrack { height: 7px; overflow: hidden; border: 1px solid #778b64; background: #cbd2b8; }
+.progressTrack i { display: block; height: 100%; min-width: 3px; background: #416a2b; transition: width .25s ease; }
+.jobAction { justify-self: end; grid-column: -2 / -1; border: 1px solid #8b231c; background: #fff1df; color: #681313; padding: 5px 8px; font: 800 9px monospace; cursor: pointer; }
+.jobAction:hover { background: #f5c9ad; }
+.phasePill { border: 1px solid #58713e; background: #dbe7bf; padding: 1px 5px; color: #29401d; font-weight: 800; }
+.idleWarn { color: #8b231c; font-weight: 800; }
+.queueActions, .resultActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.queuePaused { display: grid; gap: 6px; margin: 0 0 14px; padding: 12px; border: 2px solid #8b231c; background: #fff1df; color: #681313; font: 11px monospace; }
+.queuePaused span { overflow-wrap: anywhere; }
+.queuePaused small { color: #242017; }
+@media (max-width: 820px) {
+  .job { grid-template-columns: 88px 1fr auto; }
+  .job > span:nth-of-type(2), .job > small { grid-column: 2 / -1; }
+}
+.ok { color: #205f2c; font-weight: 800; }.bad { color: #a2291d; font-weight: 800; }
+.filter { border: 2px inset #eee5c9; background: #fff9e8; padding: 8px 10px; font: 700 11px monospace; min-width: 220px; }
+.modelTableWrap { overflow: auto; max-height: 58vh; border: 2px solid #242017; background: #d7d0ba; }
+.modelTable { border-collapse: separate; border-spacing: 0; min-width: 100%; font: 11px monospace; }
+.modelTable th, .modelTable td { border-right: 1px solid #8f8875; border-bottom: 1px solid #8f8875; padding: 8px 10px; text-align: left; vertical-align: top; }
+.modelTable thead th { position: sticky; top: 0; z-index: 2; background: #a49e8b; white-space: nowrap; }
+.modelTable td b { display: block; }
+.modelTable td code { display: block; font-size: 10px; opacity: .7; }
+.modelTable tbody tr:nth-child(even) td { background: #cfc7ae; }
+.badge { display: inline-block; padding: 2px 6px; border: 1px solid #4c6a2f; background: #d6e6b4; color: #2c4014; font-weight: 700; }
+.badgeDim { display: inline-block; padding: 2px 6px; border: 1px solid #8b8574; background: #ded7c0; color: #4a4636; }
+.removeBtn { border: 0; background: none; color: #8b231c; font: 700 9px monospace; cursor: pointer; padding: 0; }
+.emptyCell { text-align: center; padding: 40px; opacity: .6; }
+.inspect { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin-top: 4px; background: #77705e; border: 1px solid #77705e; }
+.inspect div { padding: 8px 10px; background: #d6ceb6; display: grid; gap: 3px; }
+.inspect small { font: 9px monospace; opacity: .7; letter-spacing: .05em; }
+.inspect b { font: 11px monospace; overflow-wrap: anywhere; }
+.form { position: relative; margin-top: 24px; border: 2px solid #242017; background: #c9c1a9; padding: 14px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto auto; gap: 10px; align-items: end; }
+.form h3 { grid-column: 1 / -1; }.form label { display: grid; gap: 4px; font: 700 10px monospace; }
+.form input, .form select { min-width: 0; border: 2px inset #eee5c9; background: #fff9e8; padding: 8px; }
+.form .check { display: flex; align-items: center; padding-bottom: 8px; }.form .check input { width: auto; }
+.options { position: absolute; z-index: 8; left: 14px; top: 88px; width: min(520px, 80%); max-height: 280px; overflow: auto; border: 2px solid #242017; background: #fff9e8; }
+.options button { width: 100%; border: 0; border-bottom: 1px solid #aaa28c; background: transparent; padding: 8px; text-align: left; display: grid; cursor: pointer; }.options button:hover { background: #e5d88f; }.options span { font-size: 10px; opacity: .7; }
+.runGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.runCard { display: grid; grid-template-columns: 140px 1fr; min-height: 140px; border: 2px solid #242017; background: #d4ccb4; }
+.runCardSelected { border-color: #33471a; background: #dfe6c6; }
+.runCard > div { padding: 10px; display: grid; gap: 5px; min-width: 0; }.runCard code, .runCard small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cardTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.badgeRow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.badgeRow > * { margin-left: 0 !important; }
+.resultSelect { display: flex; align-items: center; gap: 5px; font: 700 9px monospace; cursor: pointer; }
+.thumbButton, .noThumb { border: 0; border-right: 2px solid #242017; padding: 0; background: #111; cursor: pointer; color: #aaa; font: 10px monospace; }
+.thumbButton img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.published { margin-left: 8px; background: #c53a22; color: white; padding: 2px 5px; font: 800 9px monospace; }
+.versionBadge { margin-left: 8px; border: 1px solid #4a4636; background: #eee7cf; padding: 1px 5px; font: 800 9px monospace; }
+.outdatedBadge { margin-left: 5px; border: 1px solid #6e5707; background: #e5cf79; color: #493a08; padding: 1px 5px; font: 800 9px monospace; }
+.spend { border: 2px solid #242017; background: #ded6bd; margin: 0 0 12px; padding: 10px 12px; font: 11px monospace; }
+.spendHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.spendTable { width: 100%; border-collapse: collapse; }
+.spendTable th { text-align: left; font: 800 9px monospace; opacity: .75; padding: 4px 8px 4px 0; border-bottom: 1px solid #8f8875; }
+.spendTable td { padding: 6px 8px 6px 0; border-bottom: 1px solid #c3bba3; vertical-align: middle; }
+.spendTable small { opacity: .75; }
+.budget { display: grid; gap: 3px; min-width: 160px; }
+.budgetTrack { height: 8px; border: 1px solid #4a4636; background: #eee7cf; }
+.budgetFill, .budgetWarn, .budgetOver { height: 100%; }
+.budgetFill { background: #4f7a3a; }
+.budgetWarn { background: #c08a12; }
+.budgetOver { background: #a3311f; }
+.budgetBlocked { padding: 4px 6px; border: 1px solid #7f1d1d; background: #fff1df; }
+.budgetGuide { font: 10px/1.3 monospace; color: #6b5a3a; }
+.budgetBlockedText { font: 800 10px/1.3 monospace; letter-spacing: .04em; color: #681313; }
+.spendBlock { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; padding: 8px 12px; border: 2px solid #7f1d1d; background: #fff1df; color: #681313; font: 12px/1.45 Arial, sans-serif; }
+.spendBlock > b { font: 800 11px monospace; letter-spacing: .06em; }
+.spendBlock > span { flex: 1; min-width: 200px; overflow-wrap: anywhere; }
+.spendKeyRow td { background: #e6dfc6; }
+.spendKeyName { display: inline-block; padding-left: 14px; }
+.spendNote { display: block; margin-top: 8px; opacity: .7; }
+@media (max-width: 520px) { .spend { overflow-x: auto; } }
+.runStats { display: flex; gap: 14px; font: 11px monospace; }
+.overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.76); display: grid; place-items: center; padding: 22px; }
+.dialog { width: min(1000px, 100%); max-height: 92vh; overflow: auto; border: 3px solid #15120d; background: #e7dec4; }
+/* The run result's view strip sits under one window: size it to the dialog (92vh, minus its head, action bars, caption and strip) so the strip is reachable without scrolling inside the dialog. */
+@media (min-width: 601px) {
+  .dialog :global(.run-slot.rs-strip.rs-single .viewer), .dialog :global(.run-slot.rs-strip.rs-single .rw-body), .dialog :global(.run-slot.rs-strip.rs-single .rw-body.rw-fit) { height: clamp(260px, calc(92vh - 330px), 900px); }
+}
+.dialogHead { position: sticky; top: 0; z-index: 2; background: #242017; color: white; padding: 8px 12px; font: 11px monospace; }.dialogHead button { color: white; }
+.hero { width: 100%; max-height: 520px; object-fit: contain; display: block; background: #111; }
+.detailActions { display: flex; gap: 8px; padding: 12px; }
+/* Run dialog actions: one labelled group per job; groups wrap as units and DELETE sits in its own tinted box at the end. Full-perimeter borders, no hover motion. */
+.actionGroups { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; align-items: stretch; min-width: 0; }
+.actionGroup { display: grid; gap: 6px; align-content: start; min-width: 0; max-width: 100%; border: 1px solid #8f8875; background: #e4dcc2; padding: 6px 8px 8px; }
+.actionGroup[hidden] { display: none; }
+.actionGroupApart { margin-left: auto; border-color: #9b251c; background: #efd9d4; }
+.actionGroupLabel { font: 700 9px monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.actionGroupBody { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 1px; background: #77705e; border-top: 1px solid #77705e; }
+.metrics div { padding: 9px; background: #d6ceb6; display: grid; gap: 4px; }.metrics small { font: 9px monospace; opacity: .7; }.metrics b { overflow-wrap: anywhere; font: 11px monospace; }
+.turntable { display: flex; overflow: auto; gap: 4px; padding: 10px; }.turntable img { width: 180px; height: 130px; object-fit: cover; }
+@media (max-width: 850px) {
+  .runTab { overflow: visible; }
+  .runPanel { overflow: visible; }
+  .runPanel .matrixWrap { flex: none; max-height: 70dvh; }
+  /* The page scrolls here (body is the scroll box, so sticky can't hold): the launch
+     group is pinned to the bottom of the screen so QUEUE stays reachable while picking. */
+  .runPanel { padding-bottom: 132px; }
+  .launchGroup { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 8px 10px; border-top: 3px solid #242017; background: #f2ead0; }
+  .launchGroup .count { grid-column: 1 / -1; text-align: left; }
+  .launch { justify-items: end; }
+}
+@media (max-width: 850px) { .workspace { width: calc(100% - 12px); }.panelHead, .topbar { align-items: flex-start; flex-direction: column; }.form { grid-template-columns: 1fr 1fr; }.form h3 { grid-column: 1 / -1; }.runCard { grid-template-columns: 105px 1fr; }.job { grid-template-columns: 80px 1fr; }.job small { grid-column: 1 / -1; }.actions .spacer { flex-basis: 100%; }.tabs { overflow-x: auto; }.tabs button { padding-inline: 12px; } }
+
+@media (max-width: 520px) {
+  .evalShell { min-height: auto; }
+  .workspace { width: calc(100% - 8px); }
+  .topbar { padding: 9px; overflow-wrap: anywhere; }
+  .topbar span { display: block; margin: 4px 0 0; }
+  .tabs { width: 100%; margin-top: 12px; overscroll-behavior-x: contain; }
+  .tabs button { min-height: 44px; flex: 0 0 auto; }
+  .panel { min-height: 0; padding: 8px; }
+  .panelHead { margin-bottom: 10px; }
+  .panelHead > *, .filter { width: 100%; min-width: 0; }
+  .filterRow { align-items: flex-start; padding: 7px; }
+  .filterGroup { flex-basis: 100%; flex-wrap: wrap; }
+  .filterChip, .clearFilters, .skip, .actions button, .panelHead button { min-height: 40px; }
+  .legend { gap: 7px 11px; }
+  .matrixWrap { max-width: 100%; }
+  .modelCol { width: 154px; min-width: 154px; max-width: 154px; padding: 6px; }
+  .corner { width: 154px; min-width: 154px; padding: 6px; }
+  .modelColInner { gap: 5px; }
+  .taskHead { min-width: 84px; max-width: 96px; }
+  .cellBtn { min-height: 44px; }
+  .actions { align-items: stretch; }
+  .actions button { flex: 1 1 120px; }
+  .actions .count { flex-basis: 100%; line-height: 1.5; }
+  .form { grid-template-columns: 1fr; padding: 9px; }
+  .form h3, .inspect { grid-column: 1; }
+  .form input, .form select, .form button { min-height: 42px; }
+  .form .check { min-height: 42px; padding: 0; }
+  .options { left: 9px; top: 78px; width: calc(100% - 18px); }
+  .runGrid { grid-template-columns: minmax(0, 1fr); }
+  .runCard { grid-template-columns: 1fr; }
+  .thumbButton, .noThumb { min-height: 180px; border-right: 0; border-bottom: 2px solid #242017; }
+  .job { grid-template-columns: 1fr; gap: 5px; }
+  .job small { grid-column: auto; overflow-wrap: anywhere; }
+  .overlay { padding: 4px; }
+  .dialog { width: 100%; max-height: calc(100dvh - 8px); }
+  .dialogHead b { min-width: 0; overflow-wrap: anywhere; }
+  .detailActions { flex-wrap: wrap; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- unified runs inventory (web-launch-040) ---------- */
+/* Era B parchment chrome, matching the panels above. Drift/origin state is
+   carried by tinted fills + FULL-PERIMETER borders — never a colored left rail,
+   never motion on hover, never a shadow for elevation. */
+.runsBar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.runsBar .spacer { flex: 1; }
+.runsN { display: flex; align-items: center; gap: 6px; font: 700 11px monospace; color: #4a4636; }
+.runsN input { width: 52px; border: 2px inset #eee5c9; background: #fff9e8; padding: 4px 6px;
+               font: 700 11px monospace; color: #16120d; }
+.runsCount { font: 700 11px monospace; color: #4a4636; }
+
+/* Sync state. `pulling` must be visible: auto-pull on refresh does network + disk
+   I/O, and silence reads as a hang. */
+.runsSync { border: 2px solid #4c6a2f; background: #eef6dd; color: #2c4014;
+            padding: 8px 12px; margin-bottom: 12px; font: 700 11px monospace; }
+.runsSync.runsSyncBusy { border-color: #6e5707; background: #f6eccb; color: #493a08; }
+.runsSync.runsSyncOffline { border-color: #7f1d1d; background: #fff1df; color: #681313; }
+.runsSync small { display: block; margin-top: 4px; font-weight: 400; color: #4a4636; }
+
+.runsTable { border-collapse: separate; border-spacing: 0; width: 100%; font: 11px monospace; }
+.runsTable th { position: sticky; top: 0; z-index: 1; text-align: left; padding: 6px 8px;
+                background: #c8c0a6; color: #242017; font: 800 10px monospace; letter-spacing: .06em;
+                border-bottom: 2px solid #242017; white-space: nowrap; }
+.runsTable td { padding: 6px 8px; border-bottom: 1px solid #8f8875; vertical-align: top; }
+.runsTable tbody tr:nth-child(even) { background: #ede5cd; }
+.runsTable .runId { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.runsTable .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Origin: where the run physically is. Tinted fill + full border, no rail. */
+.origin { display: inline-block; padding: 1px 5px; font: 800 9px monospace; border: 1px solid #4a4636;
+          background: #eee7cf; color: #4a4636; white-space: nowrap; }
+.originBoth { border-color: #4c6a2f; background: #d6e6b4; color: #2c4014; }
+.originRemote { border-color: #6e5707; background: #e5cf79; color: #493a08; }
+
+/* Drift. Three states, and `unknown` must never look like success — it is a gap
+   in what the run recorded, not a pass. */
+.drift { display: inline-block; padding: 1px 6px; font: 800 9px monospace; border: 1px solid; white-space: nowrap; }
+.driftGreen { border-color: #4c6a2f; background: #d6e6b4; color: #2c4014; }
+.driftStale { border-color: #6e5707; background: #e5cf79; color: #493a08; }
+.driftUnknown { border-color: #8b8574; background: #ded7c0; color: #4a4636; }
+.driftNone { color: #8b8574; }
+
+.driftRow { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; }
+.driftAxes { margin-top: 6px; display: grid; gap: 2px; padding: 6px 8px;
+             border: 1px solid #8f8875; background: #f6f0dc; }
+.driftAxis { display: grid; grid-template-columns: 72px auto 1fr; gap: 8px; align-items: baseline;
+             font: 10px monospace; color: #4a4636; }
+.driftAxis b { color: #242017; font-weight: 800; }
+.driftAxis .axisRan { color: #16120d; }
+.driftAxis.axisStale .axisRan { color: #6b4a05; font-weight: 700; }
+
+/* Coverage: a count, and a tick at N. Informational only — it does not rank or
+   gate anything (see the spec: a future multi-shot selector may use the count). */
+.cov { display: inline-flex; align-items: center; gap: 5px; font: 700 10px monospace; color: #4a4636;
+       white-space: nowrap; }
+.covDone { color: #2c4014; }
+.covTick { font-weight: 800; color: #2c4014; }
+
+.runsEmpty { padding: 60px 24px; text-align: center; font: 12px monospace; color: #4a4636; line-height: 1.6; }
+
+/* Run-sync strip (RESULTS + RUNS): full-perimeter tinted borders only, no stripes, no motion. */
+.syncStrip { display: grid; gap: 4px; margin: 0 0 8px; padding: 6px 10px; border: 2px solid #4c6a2f; background: #eef6dd; color: #2c4014; font: 10px/1.5 monospace; }
+.syncStrip.syncWarn { border-color: #6e5707; background: #f6eccb; color: #493a08; }
+.syncStrip.syncBad { border-color: #7f1d1d; background: #fff1df; color: #681313; }
+.syncRow { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.syncRow b { font-weight: 800; }
+.syncVia { border: 1px solid currentColor; padding: 0 5px; font-weight: 800; }
+.syncRow small { color: #4a4636; }
+
+/* Runner fleet strip: fixed row height so state changes never move the page; tint + full border only. */
+.fleetStrip { display: grid; gap: 2px; margin: 0 0 8px; padding: 4px 8px; border: 2px solid #4c6a2f; background: #eef6dd; color: #2c4014; font: 10px/1.2 monospace; }
+.fleetStrip.fleetStripBad { border-color: #7f1d1d; background: #fff1df; color: #681313; }
+.fleetRow { display: grid; grid-template-columns: 110px minmax(0, 1.3fr) minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; align-items: center; height: 24px; }
+.fleetRow > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fleetRow > b { font-weight: 800; }
+.fleetHub { border-top: 1px solid currentColor; padding-top: 2px; height: 28px; grid-template-columns: 110px minmax(0, 1.3fr) auto minmax(0, 1.2fr) minmax(0, 1fr); }
+.fleetActions { display: flex; gap: 4px; overflow: visible; }
+.fleetRow :global(.bl-btn), .fleetBtn { height: 20px; padding: 0 6px; font: 800 10px/1 monospace; }
+.fleetBtn { margin-left: 6px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.fleetBtn:hover { background: rgba(0, 0, 0, 0.08); }
+.fleetLog { height: 160px; overflow: auto; margin: 4px 0 0; padding: 6px; border: 1px solid currentColor; background: rgba(255, 255, 255, 0.55); color: #242017; font: 10px/1.4 monospace; white-space: pre-wrap; }
+.fleetNote { height: 24px; display: flex; align-items: center; background: #f6eccb; border-color: #6e5707; color: #493a08; }
+.quietHours { display: grid; gap: 6px; margin: 0 0 14px; padding: 12px; border: 2px solid #242017; font: 11px monospace; }
+.quietRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* Passive splatting: one row per runner in the runner filter. Tinted full-perimeter border for the state; no rails. */
+.backfill { display: grid; gap: 6px; margin: 0 0 8px; }
+.backfillRow { display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; padding: 6px 9px; border: 1px solid #8b8574; background: #ded7c0; font: 11px/1.4 monospace; }
+.backfillLine { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.backfillRow:has(.backfillLine[data-tone="busy"]) { border-color: #33471a; background: #dbe7bf; }
+.backfillSkipped { flex-basis: 100%; margin: 0; padding: 4px 0 0 18px; font: 10px/1.5 monospace; }
+.backfillSkipped code { font-weight: 700; }
+.backfillFeed { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+
+/* Runner marks + the page-wide RUNNER filter. One chip style everywhere; Local is a neutral
+   tint, remote runners a blue one. Selection = tinted fill + full border; no rails, no motion. */
+.runnerChip { display: inline-block; padding: 1px 6px; border: 1px solid #3d5a6c; background: #dbe8ef; color: #1d3a4a; font: 800 9px monospace; letter-spacing: .04em; white-space: nowrap; }
+.runnerChip[data-local="true"] { border-color: #6a6250; background: #efe7cc; color: #3d3626; }
+.runnerBar { flex: none; display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 8px; margin: 8px 0 0; padding: 6px 8px; border: 2px solid #242017; background: #e6dfc6; font: 10px monospace; }
+.runnerBar > b { align-self: center; font: 800 10px monospace; letter-spacing: .06em; }
+.runnerOption { display: grid; gap: 1px; min-width: 120px; padding: 4px 9px; border: 1px solid #8b8574; background: #ded7c0; color: #242017; font: 700 10px monospace; text-align: left; cursor: pointer; }
+.runnerOption small { font: 400 9px monospace; opacity: .8; }
+.runnerOption:hover { background: #d0c8ac; }
+.runnerOptionOn { border: 2px solid #33471a; background: #dfe6c6; padding: 3px 8px; }
+.runnerOptionOn:hover { background: #d3ddb4; }
+.runnerOptionDown small { color: #8b231c; opacity: 1; font-weight: 800; }
+.runnerBarNote { align-self: center; margin-left: auto; opacity: .85; }
+.queueGroup { margin: 0 0 14px; padding: 10px; border: 2px solid #686253; background: #ebe3c8; }
+.queueGroupDown { border-color: #8b231c; background: #fff1df; }
+.queueGroupHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.queueGroupHead > div:first-child { display: flex; align-items: center; gap: 8px; font: 11px monospace; }
+.queueGroupHead > div:first-child b { font: 800 9px monospace; color: #33471a; }
+.queueDown { margin: 0; color: #681313; font: 11px/1.5 monospace; }
+.queueIdle { margin: 4px 0; font: 11px monospace; opacity: .75; }
+.linkBtn { border: 1px solid #33471a; background: #dbe7bf; color: #33471a; font: 700 9px monospace; padding: 1px 6px; cursor: pointer; }
+.linkBtn:hover { background: #cddcac; }
+@media (max-width: 520px) {
+  /* One column on phones: the tablet rule's "column 2" became a sliver here. */
+  .job > span:nth-of-type(2), .job > small { grid-column: 1 / -1; }
+  .runnerOption { flex: 1 1 130px; min-height: 40px; }
+  .runnerBarNote { margin-left: 0; flex-basis: 100%; }
+}
+
+/* Distributed launch: target picker in the launch bar, and the batch as one unit in QUEUES. */
+.targetPick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font: 10px monospace; }
+.targetPick b { font: 800 9px monospace; letter-spacing: .06em; opacity: .75; margin-right: 2px; }
+.targetPick button { border: 1px solid #8b8574; background: #ded7c0; color: #242017; font: 700 10px monospace; padding: 3px 8px; cursor: pointer; }
+.targetPick button:hover { background: #d0c8ac; }
+.targetPick .targetOn { border: 2px solid #33471a; background: #dfe6c6; padding: 2px 7px; }
+.batch { margin: 0 0 14px; padding: 10px; border: 2px solid #33471a; background: #eef1dc; }
+.batchTitle { font: 800 10px monospace !important; letter-spacing: .06em; color: #242017 !important; }
+.batchTotals { margin: 0 0 8px !important; font: 12px monospace !important; opacity: 1 !important; }
+.batchRows { display: grid; gap: 6px; }
+.batchRow { display: grid; grid-template-columns: 100px minmax(120px, 1fr) minmax(220px, auto); gap: 10px; align-items: center; font: 11px monospace; }
+.batchBar { display: flex; height: 10px; border: 1px solid #4a4636; background: #eee7cf; overflow: hidden; }
+.batchBar i { display: block; height: 100%; }
+.batchDone { background: #4f7a3a; }
+.batchFailed { background: #a3311f; }
+.batchRunning { background: #4f86a3; }
+.batchNote { display: block; margin-top: 8px; font: 10px/1.5 monospace; opacity: .85; }
+.runnerBarBatch { align-self: center; padding: 3px 8px; border: 1px solid #33471a; background: #dfe6c6; font: 700 10px monospace; }
+@media (max-width: 520px) {
+  .batchRow { grid-template-columns: 1fr; gap: 4px; }
+  .targetPick { flex-basis: 100%; }
+}
+.queueLate { margin: 4px 0 8px; padding: 4px 8px; border: 1px solid #8b8574; background: #ebe3c8; font: 10px monospace; opacity: .85; }
+
+/* Queue balancing: spread one runner's waiting evals, move one, keep runners busy; non-eval job detail. */
+.balanceBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; padding: 8px 10px; border: 1px solid #686253; background: #e7e0c8; font: 11px monospace; }
+.balanceBar > b { font: 800 9px monospace; letter-spacing: .06em; }
+.balanceBar small { flex-basis: 100%; font: 10px/1.5 monospace; }
+.spread { margin: 0 0 10px; padding: 10px; border: 2px solid #33471a; background: #eef1dc; display: grid; gap: 8px; }
+.spreadHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.spreadHead > b { font: 800 10px monospace; letter-spacing: .06em; }
+.spreadList { margin: 0; padding-left: 18px; font: 11px/1.6 monospace; }
+.spreadNote { margin: 0; font: 10px/1.5 monospace; opacity: .9; }
+.jobMoves { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.jobMoves button { border: 1px solid #33471a; background: #eef1dc; color: #242017; padding: 4px 8px; font: 800 9px monospace; cursor: pointer; }
+.jobMoves button:hover { background: #dfe6c6; }
+.jobMoves button:disabled { opacity: .5; cursor: default; }
+.jobShare { grid-column: 1 / -1; font: 10px/1.5 monospace; color: #3e4935; }
+
+/* Runs that hit their time or tool-call limit: an amber marker (tinted, full border) and the OUT OF TIME view. */
+.limitBadge { border: 1px solid #6e5707; background: #e5cf79; color: #493a08; padding: 1px 5px; font: 800 9px monospace; white-space: nowrap; }
+.limitNote { font: 11px/1.5 monospace; margin: 8px 0 12px; max-width: 80ch; }
+.finishNote { display: block; margin: 4px 0; font: 10px/1.4 monospace; color: #6e5707; overflow-wrap: anywhere; }
+.limitSub { display: block; opacity: .8; }
+.heldBy { margin-right: 6px; }
+.limitTable td { vertical-align: middle; }
+.viewSwitch { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.viewSwitch button { border: 2px solid transparent; }
+.viewSwitch button[aria-pressed="true"] { border-color: #242017; background: #f2ead0; font-weight: 800; }
+.limitWrap { max-height: none; }
+.splatOn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; font: 11px/1.5 monospace; }
+@media (max-width: 850px) {
+  .limitTable thead { display: none; }
+  .limitTable, .limitTable tbody, .limitTable tr, .limitTable td { display: block; width: 100%; }
+  .limitTable tr { border-bottom: 2px solid #242017; padding: 6px 0; }
+  .limitTable td { border-bottom: none; padding: 3px 8px; }
+  .limitWrap { overflow: visible; }
+  .limitTable td[data-label]:not([data-label=""])::before { content: attr(data-label) "  "; font-weight: 800; opacity: .7; font-size: 9px; }
+  .limitTable td button { min-height: 40px; width: 100%; }
+}
+
+/* MAKE SPLAT on result cards: one line of splat state, a pill for ready/queued/running, the job's bar. */
+.splatLine { display: grid; gap: 4px; margin: 4px 0; font: 10px/1.5 monospace; color: #3e4935; white-space: normal !important; overflow: visible !important; }
+.splatLine small { white-space: normal !important; overflow: visible !important; }
+.splatPill { border: 1px solid #58713e; background: #dbe7bf; padding: 0 5px; color: #29401d; font-weight: 800; }
+
+/* Splat indicators on result cards: tinted badge with a full border (no rails, no shadow), the task's OUTPUTS line, the summary. */
+.splatBadge { border: 1px solid; padding: 1px 5px; font: 800 9px monospace; white-space: nowrap; }
+.splatBadgeReady { border-color: #58713e; background: #dbe7bf; color: #29401d; }
+.splatBadgeMissing { border-color: #a8442a; background: #f0d2c8; color: #5c1f10; }
+.splatBadgePending { border-color: #4a6478; background: #d3dfe8; color: #243a4b; }
+.splatBadgeUnknown { border-color: #8a8470; background: #e7e1cc; color: #4a4636; }
+.outputsLine { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; font: 10px/1.4 monospace; color: #3a3626; white-space: normal !important; }
+.outputsLine i { font-style: normal; opacity: .7; }
+.splatSummary { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 12px; font: 11px/1.5 monospace; }
+
+/* Animate variants: ANIMATE on runs, the animated-versions list and the Source card (tinted surfaces and full borders, no rails). */
+.animatedBadge { margin-left: 8px; border: 1px solid #3f5f7a; background: #dce8f0; color: #1f3a50; padding: 1px 5px; font: 800 9px monospace; cursor: pointer; }
+.animatedBadge[aria-expanded="true"] { border-width: 2px; padding: 0 4px; }
+.animatedFrom { justify-self: start; margin-left: 8px; border: 1px solid #3f5f7a; background: #dce8f0; color: #1f3a50; padding: 1px 5px; font: 800 9px monospace; }
+.linkButton { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+.animateNote { display: block; margin: 4px 0; font: 10px/1.4 monospace; color: #6e5707; white-space: normal; overflow-wrap: anywhere; }
+.taskName { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; max-width: 100%; }
+.taskName b { overflow-wrap: anywhere; }
+.taskNameBlock { display: flex; }
+.runCard .taskId, .limitTable .taskId, .taskId { font-size: 10px; font-weight: 400; opacity: .7; overflow-wrap: anywhere; white-space: normal; }
+.runCard small.animateNote { white-space: normal; overflow: visible; text-overflow: clip; }
+.animatedList code { font-size: 10px; overflow-wrap: anywhere; white-space: normal; }
+.animatedList { display: grid; gap: 6px; margin: 6px 0; border: 1px solid #3f5f7a; background: #e8f0f5; padding: 8px; font: 11px monospace; }
+.animatedList > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sourceCard { display: grid; gap: 8px; margin: 0 12px 12px; border: 1px solid #3f5f7a; background: #e8f0f5; padding: 10px 12px; font: 11px monospace; }
+.sourceCard img { max-width: 260px; width: 100%; border: 1px solid #4a4636; }
+.sourceCard > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

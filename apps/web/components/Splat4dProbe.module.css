@@ -1,0 +1,46 @@
+/* User intent: the per-run "4D probe" and "4D splat" actions sit in the run detail's action row and read like the
+   SplatFidelity dialog (same paper palette): one button + one status line, a dialog with the result. No hover motion,
+   no shadows, tinted full-perimeter borders for state; the 4D splat's video selector is a block group (selection =
+   tinted background + full border), never thin tabs. */
+.wrap { display: inline-flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.line { border: 1px solid #8f8875; background: #e4dcc2; color: #242017; padding: 3px 8px; font: 700 10px monospace; text-align: left; letter-spacing: normal; text-transform: none; cursor: pointer; }
+.line:hover { background: #d7d0ba; }
+.good { border-color: #2e6b2c; background: #d6e6cf; color: #1f4a1e; }
+.bad { border-color: #9b251c; background: #f0d5d2; color: #7a1d16; }
+.notice { border-color: #8a6500; background: #f3e3b4; }
+.muted { opacity: .75; }
+.backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(21, 18, 13, .55); display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center; padding: 6vh 12px; overflow: auto; }
+.dialog { min-width: 0; width: min(640px, 100%); border: 2px solid #242017; background: #eee6cd; color: #242017; font: 11px monospace; text-align: left; letter-spacing: normal; text-transform: none; }
+.head { display: flex; gap: 10px; align-items: center; padding: 8px 10px; background: #242017; color: #fff; }
+.head b { font-size: 12px; letter-spacing: .06em; }
+.head small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75; }
+.btn { border: 1px solid #242017; background: #d7d0ba; padding: 4px 8px; font: 800 9px monospace; cursor: pointer; color: #242017; }
+.btn:hover { background: #c9c1a8; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.head .btn { background: #3a352a; color: #fff; border-color: #6b6652; }
+.primary { background: #e0a060; border-color: #5a3610; font-size: 10px; padding: 6px 12px; }
+.primary:hover { background: #d18f4c; }
+.body { display: grid; gap: 10px; padding: 12px; }
+.box { border: 1px solid #8f8875; background: #e4dcc2; padding: 6px 8px; overflow-wrap: anywhere; }
+.box.good { border-color: #2e6b2c; background: #d6e6cf; color: #1f4a1e; }
+.box.bad { border-color: #9b251c; background: #f0d5d2; color: #7a1d16; }
+.box.notice { border-color: #8a6500; background: #f3e3b4; }
+.lines { margin: 0; padding-left: 16px; display: grid; gap: 2px; }
+.err { margin: 0; max-height: 220px; overflow: auto; white-space: pre-wrap; border: 1px solid #9b251c; background: #f0d5d2; color: #7a1d16; padding: 6px 8px; font: 10px monospace; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn[href] { text-decoration: none; display: inline-block; }
+.wide { width: min(980px, 100%); }
+.body > *, .result > * { min-width: 0; }   /* a grid item's min-content (the video, a long command) must not widen the dialog past a phone */
+.result { display: grid; gap: 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.segBtn { border: 1px solid #8f8875; background: #e4dcc2; color: #242017; padding: 6px 10px; font: 800 10px monospace; cursor: pointer; }
+.segBtn:hover { background: #d7d0ba; }
+.segOn, .segOn:hover { border-color: #5a3610; background: #f0cfa6; }
+.video { display: block; width: 100%; max-height: 62vh; background: #181818; border: 1px solid #242017; }
+.caption { font-size: 10px; opacity: .8; }
+.stages { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.stage { border: 1px solid #8f8875; background: #e4dcc2; padding: 2px 6px; font: 700 9px monospace; text-transform: uppercase; }
+.st_done { border-color: #2e6b2c; background: #d6e6cf; color: #1f4a1e; }
+.st_running { border-color: #5a3610; background: #f0cfa6; }
+.st_failed { border-color: #9b251c; background: #f0d5d2; color: #7a1d16; }
+.st_pending { opacity: .6; }

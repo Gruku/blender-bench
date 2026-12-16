@@ -1,0 +1,9 @@
+# User intent: the ONE list of what a published run carries under splat/ (the SPLAT viewer's contract).
+# model.ply and the training datasets are hundreds of MB, stay on the runner, and must never appear here.
+# Paths are relative to runs/<id>/splat/. A trailing slash means the whole tree (lod/ is further limited to
+# .json/.webp/.sog by deploy/lib/stage_splat.sh). Kept in step with apps/web/lib/splatContract.ts
+# (SPLAT_PUBLISH_PATHS); apps/web/lib/splatContract.test.ts fails when they differ.
+lod/
+views.json
+status.json
+sky_equirect.png

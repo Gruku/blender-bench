@@ -1,0 +1,81 @@
+.page {
+  width: min(1040px, 100%);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: clamp(24px, 7vh, 72px) 0 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.eyebrow {
+  color: #777;
+  font: 10px/1.4 Consolas, monospace;
+  letter-spacing: .16em;
+  text-align: center;
+}
+
+.shuffle {
+  align-self: center;
+  border: 1px solid #424242;
+  background: #111;
+  color: #999;
+  padding: 6px 12px;
+  font: 10px Consolas, monospace;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.shuffle:hover { color: #fff; border-color: #777; }
+
+/* NeoGeo / 1995 */
+.neoWindow { box-shadow: 12px 16px 0 rgba(0, 0, 0, .45); }
+.neoCrt { min-height: 390px; display: flex; flex-direction: column; justify-content: center; }
+.neoStatus { color: #d3d3d3; font-size: 9px; line-height: 1.7; }
+.neoCode { margin: 0; color: #d8b23c; font: 700 clamp(84px, 19vw, 190px)/.8 Consolas, monospace; letter-spacing: -.09em; text-shadow: 0 0 14px rgba(216, 178, 60, .25); }
+.neoLead { margin: 25px 0 12px; color: #d8b23c; font-weight: 700; }
+.neoTrace { color: #89c997; line-height: 1.8; }
+
+/* Blender 2.4x */
+.b4Window { box-shadow: 12px 16px 0 rgba(0, 0, 0, .42); }
+.b4Viewport { min-height: 390px; position: relative; display: grid; place-items: center; overflow: hidden; }
+.b4Axes { position: absolute; left: 18px; bottom: 16px; width: 58px; height: 58px; border-left: 2px solid #445ec5; border-bottom: 2px solid #b33; }
+.b4Axes span:first-child { position: absolute; right: -10px; bottom: -8px; color: #7d1515; }
+.b4Axes span:last-child { position: absolute; left: -5px; top: -14px; color: #1c2c91; }
+.b4Selection { width: min(520px, 82%); min-height: 180px; border: 2px dashed #ee7d1f; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(139, 139, 147, .72); }
+.b4Number { color: #ee7d1f; font: 700 clamp(72px, 15vw, 142px)/.85 Tahoma, sans-serif; letter-spacing: -.08em; text-shadow: 2px 2px 0 #5c3517; }
+.b4ObjectName { margin-top: 14px; color: #24242b; font-weight: 700; }
+.b4Hint { position: absolute; bottom: 8px; left: 0; right: 0; margin: 0; text-align: center; color: #34343c; }
+.b4Stats { display: flex; gap: 5px; flex-wrap: wrap; }
+.b4Stats :global(.ph) { flex-basis: 100%; }
+
+/* Blender 2.8+ */
+.b8Window { box-shadow: 0 22px 55px rgba(0, 0, 0, .7); }
+.b8Workspace { min-height: 430px; display: grid; grid-template-columns: 1fr 210px; }
+.b8Viewport { position: relative; overflow: hidden; background: #555; }
+.b8Grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(400px) rotateX(56deg) scale(1.5); transform-origin: center 80%; }
+.b8Viewport::before, .b8Viewport::after { content: ""; position: absolute; z-index: 1; background: rgba(91, 128, 205, .65); }
+.b8Viewport::before { width: 1px; top: 0; bottom: 0; left: 50%; }
+.b8Viewport::after { height: 1px; left: 0; right: 0; top: 58%; background: rgba(201, 85, 72, .7); }
+.b8Gizmo { position: absolute; z-index: 2; top: 20px; right: 22px; width: 48px; height: 48px; }
+.b8Gizmo i { position: absolute; left: 23px; top: 23px; width: 24px; height: 2px; background: #dd5a4c; transform-origin: left; }
+.b8Gizmo i:nth-child(2) { background: #6db36f; transform: rotate(120deg); }
+.b8Gizmo i:nth-child(3) { background: #6188d0; transform: rotate(240deg); }
+.b8Message { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; text-align: center; padding: 20px; text-shadow: 0 2px 3px #333; }
+.b8Code { color: #e87d0d; font: 700 clamp(86px, 17vw, 168px)/.8 "Segoe UI", sans-serif; letter-spacing: -.09em; }
+.b8Message strong { font-size: 18px; }
+.b8Message span:last-child { color: #c0c0c0; font-size: 12px; }
+.b8Outliner { background: #282828; border-left: 1px solid #161616; padding: 10px 12px; color: #ccc; font-size: 11px; line-height: 2; }
+.b8Indented { padding-left: 12px; }
+.b8Missing { margin-left: 28px; padding-left: 6px; color: #e87d0d; background: #3a3a3a; }
+
+@media (max-width: 600px) {
+  .page { padding-top: 16px; justify-content: flex-start; }
+  .neoCrt, .b4Viewport { min-height: 350px; }
+  .neoCode, .b4Number, .b8Code { font-size: clamp(78px, 27vw, 120px); }
+  .b4Window :global(.b4-hdr .menu) { display: none; }
+  .b8Workspace { min-height: 390px; grid-template-columns: 1fr; }
+  .b8Outliner { display: none; }
+  .b8Message span:last-child { max-width: 260px; }
+}

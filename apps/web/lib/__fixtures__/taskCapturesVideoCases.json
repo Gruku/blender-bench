@@ -1,0 +1,87 @@
+[
+  {
+    "name": "capture: video",
+    "headers": [
+      "category: modeling",
+      "capture: video"
+    ],
+    "capturesVideo": true
+  },
+  {
+    "name": "animation category defaults to video capture",
+    "headers": [
+      "category: animation"
+    ],
+    "capturesVideo": true
+  },
+  {
+    "name": "animation category, explicit stills",
+    "headers": [
+      "category: animation",
+      "capture: stills"
+    ],
+    "capturesVideo": false
+  },
+  {
+    "name": "geonodes with an animation header",
+    "headers": [
+      "category: geonodes",
+      "animation: {frames: 48, fps: 24}"
+    ],
+    "capturesVideo": true
+  },
+  {
+    "name": "geonodes without one is a still",
+    "headers": [
+      "category: geonodes"
+    ],
+    "capturesVideo": false
+  },
+  {
+    "name": "plain modeling task",
+    "headers": [
+      "category: modeling"
+    ],
+    "capturesVideo": false
+  },
+  {
+    "name": "stills with an animation header is not video",
+    "headers": [
+      "category: modeling",
+      "capture: stills",
+      "animation: {frames: 48, fps: 24}"
+    ],
+    "capturesVideo": false
+  },
+  {
+    "name": "capture with a trailing YAML comment",
+    "headers": [
+      "category: modeling",
+      "capture: video  # note"
+    ],
+    "capturesVideo": true
+  },
+  {
+    "name": "quoted capture",
+    "headers": [
+      "category: modeling",
+      "capture: \"video\""
+    ],
+    "capturesVideo": true
+  },
+  {
+    "name": "capture is case-sensitive, like the harness",
+    "headers": [
+      "category: modeling",
+      "capture: Video"
+    ],
+    "capturesVideo": false
+  },
+  {
+    "name": "category with a trailing comment still defaults the capture",
+    "headers": [
+      "category: animation  # motion"
+    ],
+    "capturesVideo": true
+  }
+]

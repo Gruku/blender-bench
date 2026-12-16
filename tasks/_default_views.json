@@ -1,0 +1,6 @@
+{
+  "_intent": "User intent: one table deciding whether a task opens on the 2D hero render or the 3D viewer when it declares no default_view. Read by harness (tasks.py) and web (tasksData.ts); first match wins: capture, then category, then fallback.",
+  "capture": { "video": "2d", "geonodes": "2d" },
+  "category": { "animation": "2d", "materials": "2d", "npr": "2d", "lighting": "2d", "geonodes": "2d" },
+  "fallback": "3d"
+}

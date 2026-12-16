@@ -1,0 +1,9 @@
+# Files that run on / are consumed by the Linux VPS must stay LF regardless of
+# the checkout platform — they are shipped from the Windows working tree via tar.
+*.sh                                     text eol=lf
+apps/web/Dockerfile                      text eol=lf
+deploy/docker-compose.yml                text eol=lf
+deploy/Caddyfile.blenderbench.snippet    text eol=lf
+# patch-package refuses/garbles a CRLF patch against LF package files; the splat allowlist is read by bash.
+apps/web/patches/*.patch                 text eol=lf
+deploy/splat-publish-allowlist.txt       text eol=lf

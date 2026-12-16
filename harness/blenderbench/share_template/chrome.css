@@ -1,0 +1,97 @@
+/* User intent: the standalone splat page looks like Blender-Bench's own splat viewport (lilac frame, grey IRIX chrome,
+   bevelled buttons, orange selection) instead of the stock splat-viewer skin. Flat: no shadows, no motion on hover,
+   selection = tint + full border. Appended after the viewer's own CSS; every rule is scoped under "body" so it wins. */
+html, body { height: 100%; margin: 0; }
+html { background: #000; }
+body {
+  box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; overflow: hidden;
+  height: 100vh; height: 100dvh; padding: 3px; background: #8f89a3;
+  border: 2px solid; border-color: #c9c4d4 #4e4960 #4e4960 #c9c4d4;
+  font: 11px/1.35 Tahoma, Verdana, sans-serif; color: #0a0a0a; cursor: default;
+  padding-left: max(3px, env(safe-area-inset-left)); padding-right: max(3px, env(safe-area-inset-right));
+}
+#bb-title { order: 0; flex: none; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 2px 6px 3px; color: #efedf5; font-weight: 700; }
+#bb-title .lamp { flex: none; width: 9px; height: 9px; background: #c9c4d4; border: 1px solid #4e4960; }
+#bb-title .brand { flex: none; letter-spacing: 0.02em; }
+#bb-title .task { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+#bb-bar { order: 0; flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; background: #8f8f8f; border: 1px solid #3c3c3c; }
+#bb-bar .seg { display: inline-flex; }
+#bb-bar .stats { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: #2e2e2e; }
+#bb-foot { order: 2; flex: none; display: flex; align-items: center; gap: 10px; padding: 3px 8px 4px; background: #8f8f8f; border: 1px solid #3c3c3c; font-size: 10px; color: #2e2e2e; }
+#bb-foot .info { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bb-foot a { margin-left: auto; flex: none; color: #1a1a1a; font-weight: 700; text-decoration: underline; }
+#bb-foot a:hover { color: #7f2d00; }
+#bb-foot a:focus-visible, .bl-btn:focus-visible { outline: 2px solid #ee7d1f; outline-offset: 1px; }
+
+.bl-btn { display: inline-block; padding: 3px 10px 4px; font: inherit; line-height: inherit; cursor: pointer; color: #0a0a0a;
+  background: linear-gradient(#b8b8b8, #9e9e9e); border: 1px solid; border-color: #e2e2e2 #404040 #404040 #e2e2e2;
+  border-radius: 3px; white-space: nowrap; -webkit-appearance: none; appearance: none; }
+.bl-btn:hover { background: linear-gradient(#c4c4c4, #a9a9a9); }
+.bl-btn.on, .bl-btn[aria-pressed="true"] { background: linear-gradient(#7f9e8f, #8fae9f); border-color: #404040 #e2e2e2 #e2e2e2 #404040; }
+.bl-btn[hidden] { display: none; }
+#bb-bar .seg .bl-btn { border-radius: 0; }
+#bb-bar .seg .bl-btn:first-child { border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+#bb-bar .seg .bl-btn:last-child { border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+#bb-bar .seg .bl-btn + .bl-btn { margin-left: -1px; }
+
+/* the viewer fills what the chrome leaves; its own fullscreen (the viewer's element) still works */
+body > .sse-viewer { order: 1; flex: 1 1 0; height: auto; min-height: 0; border: 1px solid #3c3c3c; background: #45474b; }
+body .sse-viewer { --sse-accent: #ee7d1f; --sse-grip: #ee7d1f; --sse-text: #c7c9cc; --sse-text-light: #e8e9ea; --sse-text-dark: #9a9ba0;
+  font-family: Tahoma, Verdana, sans-serif; }
+body .sse-viewer:fullscreen { background: #000; }
+.bb-tag, .bb-hint { position: absolute; z-index: 2; pointer-events: none; color: #c7c9cc; font-size: 10px; background: rgba(50, 52, 55, 0.78); padding: 1px 6px 2px; }
+.bb-tag { top: 6px; left: 9px; }
+.bb-hint { bottom: 6px; left: 9px; max-width: calc(100% - 200px); }
+.bb-hint .touch { display: none; }
+@media (pointer: coarse) { .bb-hint .touch { display: inline; } .bb-hint .mouse { display: none; } }
+
+/* the viewer's own bottom buttons: only settings, controls and info stay (orbit, fly, fullscreen live in the bar above) */
+body .sse-viewer .sse-buttonsContainer .sse-buttonGroup:has(.sse-orbitCamera),
+body .sse-viewer .sse-buttonsContainer .sse-enterFullscreen { display: none !important; }
+body .sse-viewer .sse-controlsWrap { left: auto; bottom: max(8px, env(safe-area-inset-bottom)); right: max(8px, env(safe-area-inset-right)); }
+body .sse-viewer .sse-controlsWrap > .sse-buttonsContainer .sse-buttonGroup { background: none; border-radius: 0; gap: 3px; }
+body .sse-viewer .sse-controlsWrap > .sse-buttonsContainer .sse-controlButton {
+  width: 30px; height: 30px; aspect-ratio: auto; color: #d7dadd; transition: none;
+  background: linear-gradient(#7b7f82, #686c70); border: 1px solid; border-color: #a5a9ac #383b3e #383b3e #a5a9ac; border-radius: 2px; }
+body .sse-viewer .sse-controlsWrap > .sse-buttonsContainer .sse-controlButton:hover { color: #fff; background: linear-gradient(#868a8d, #73777b); }
+body .sse-viewer .sse-controlsWrap > .sse-buttonsContainer .sse-controlButton.sse-active:not(.sse-toggle) {
+  color: #102317; background: linear-gradient(#9bb3a0, #7f9a86); border-color: #c7d9cb #34513b #34513b #c7d9cb; }
+body .sse-viewer .sse-controlsWrap > .sse-buttonsContainer .sse-controlButton > svg > g.sse-stroke { opacity: 0; }
+
+/* panels over the viewport: the site's dark chip, flat */
+body .sse-viewer .sse-settingsPanel, body .sse-viewer .sse-controlsHint, body .sse-viewer .sse-infoPanel > .sse-infoPanelContent {
+  background: rgba(50, 52, 55, 0.94); border: 1px solid #696c70; border-radius: 2px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body .sse-viewer .sse-settingsPanel, body .sse-viewer .sse-controlsHint { right: max(8px, env(safe-area-inset-right)); bottom: calc(max(8px, env(safe-area-inset-bottom)) + 38px); font-size: 11px; }
+body .sse-viewer .sse-infoPanel::before { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, 0.35); }
+body .sse-viewer .sse-infoPanel > .sse-infoPanelContent { font-size: 11px; padding: 20px 16px 16px; }
+body .sse-viewer .sse-settingsPanel > .sse-settingsGroup > .sse-settingsRow { font-size: 11px; }
+body .sse-viewer .sse-settingsPanel > .sse-settingsGroup > .sse-settingsRow > button { border-radius: 2px; font: 700 10px Tahoma, Verdana, sans-serif; letter-spacing: 0.04em; color: #d7dadd; transition: none;
+  background: linear-gradient(#7b7f82, #686c70); border: 1px solid; border-color: #a5a9ac #383b3e #383b3e #a5a9ac; }
+body .sse-viewer .sse-settingsPanel > .sse-settingsGroup > .sse-settingsRow > button:hover { color: #fff; background: linear-gradient(#868a8d, #73777b); }
+body .sse-viewer .sse-settingsPanel > .sse-settingsGroup > .sse-settingsRow > div.sse-toggleSwitch .sse-toggleTrack,
+body .sse-viewer .sse-settingsPanel > .sse-settingsGroup > .sse-settingsRow > div.sse-toggleSwitch .sse-toggleTrack .sse-toggleThumb,
+body .sse-viewer .sse-settingsPanel > .sse-settingsGroup > .sse-settingsRow > div.sse-qualityTrack .sse-qualityThumb { transition: none; }
+body .sse-viewer .sse-infoPanel > .sse-infoPanelContent > .sse-infoGpu, body .sse-viewer .sse-infoPanel > .sse-infoPanelContent > .sse-infoLinks > .sse-infoLink { border-radius: 2px; }
+body .sse-viewer .sse-panelButton { border-radius: 2px; transition: none; }
+body .sse-viewer .sse-tooltip { border-radius: 2px; background: #323437; border: 1px solid #696c70; font-size: 10px; }
+body .sse-viewer .sse-viewerBranding { display: none !important; }
+
+/* loading: the site's refine chip, not a big white caption */
+body .sse-viewer .sse-loadingWrap { bottom: 36px; width: 190px; padding: 6px 8px 8px; gap: 4px; background: rgba(50, 52, 55, 0.85); border: 1px solid #696c70; box-sizing: border-box; }
+body .sse-viewer .sse-loadingWrap > .sse-loadingText { font: 700 9px/1.2 Tahoma, Verdana, sans-serif; letter-spacing: 0.08em; color: #c7c9cc; text-shadow: none; }
+body .sse-viewer .sse-loadingWrap > .sse-loadingBar { height: 3px; margin-top: 4px; border-radius: 0; background: #2f3134; }
+
+@media (max-width: 640px) {
+  body { padding: 2px; }
+  #bb-title .brand { font-size: 10px; }
+  #bb-bar { gap: 5px; padding: 4px 5px; }
+  #bb-bar .bl-btn { min-height: 38px; padding-inline: 11px; display: inline-flex; align-items: center; justify-content: center; }
+  #bb-bar .seg { flex: 1 1 auto; }
+  #bb-bar .seg .bl-btn { flex: 1 1 0; }
+  #bb-bar .stats { display: none; } /* the viewport tag below already says it */
+  #bb-foot .info { display: none; }
+  .bb-hint { max-width: calc(100% - 175px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body .sse-viewer .sse-controlsWrap > .sse-buttonsContainer .sse-controlButton { width: 36px; height: 36px; }
+  body .sse-viewer .sse-settingsPanel, body .sse-viewer .sse-controlsHint { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 44px); }
+}
+@media (prefers-reduced-motion: reduce) { body .sse-viewer * { transition: none !important; } }

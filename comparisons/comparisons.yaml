@@ -1,0 +1,12 @@
+# Example only. Choose slugs and a task for which you have local runs.
+defaults:
+  zoom: 1
+  framing: subject
+  formats: [mp4, png]
+sets:
+  reddit-example:
+    out: example
+    clips:
+      - task: roman-temple
+        models: [gpt-6-astra/think-medium, sonnet-5/think-high, glm-5.2]
+        why: Keep each temple and its courtyard in frame.

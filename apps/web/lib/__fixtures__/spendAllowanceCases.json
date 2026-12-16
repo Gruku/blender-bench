@@ -1,0 +1,401 @@
+{
+  "_doc": "Pinned for both apps/console/console/spend_cap.py (tests/test_spend_cap.py) and apps/web/lib/spendAllowance.ts (spendAllowance.test.ts): the monthly-allowance rule that blocks new paid runs.",
+  "cases": [
+    {
+      "name": "no allowance on a named key means no limit",
+      "now": "2026-12-01T10:00:00Z",
+      "route": "anthropic",
+      "activeKey": {
+        "id": "k-1",
+        "name": "Anthropic 200"
+      },
+      "slots": {
+        "anthropic": [
+          {
+            "id": "k-1",
+            "name": "Anthropic 200",
+            "allowance_usd": null
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261201-000000",
+          "started_at": "2026-12-01T00:00:00Z",
+          "cost_usd": 500,
+          "provider_route": "anthropic",
+          "provider_key": {
+            "id": "k-1",
+            "name": "Anthropic 200"
+          }
+        }
+      ],
+      "expect": {
+        "allowanceUsd": null,
+        "monthUsd": 500,
+        "blocked": false,
+        "reason": null
+      }
+    },
+    {
+      "name": "named key under its allowance",
+      "now": "2026-12-01T10:00:00Z",
+      "route": "openai",
+      "activeKey": {
+        "id": "default",
+        "name": "OpenAI"
+      },
+      "slots": {
+        "openai": [
+          {
+            "id": "default",
+            "name": "OpenAI",
+            "allowance_usd": 90
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261201-000000",
+          "started_at": "2026-12-01T00:00:00Z",
+          "cost_usd": 89.5,
+          "provider_route": "openai",
+          "provider_key": null
+        }
+      ],
+      "expect": {
+        "allowanceUsd": 90,
+        "monthUsd": 89.5,
+        "blocked": false,
+        "reason": null
+      }
+    },
+    {
+      "name": "default key over its slot allowance",
+      "now": "2026-12-01T10:00:00Z",
+      "route": "openai",
+      "activeKey": {
+        "id": "default",
+        "name": "OpenAI"
+      },
+      "slots": {
+        "openai": [
+          {
+            "id": "default",
+            "name": "OpenAI",
+            "allowance_usd": 90
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261201-000000",
+          "started_at": "2026-12-01T00:00:00Z",
+          "cost_usd": 60,
+          "provider_route": "openai",
+          "provider_key": null
+        },
+        {
+          "run_id": "a__m__r2__20261201-010000",
+          "started_at": "2026-12-01T01:00:00Z",
+          "cost_usd": 30.12,
+          "provider_route": "openai",
+          "provider_key": {
+            "id": "default",
+            "name": "OpenAI"
+          }
+        }
+      ],
+      "expect": {
+        "allowanceUsd": 90,
+        "monthUsd": 90.12,
+        "blocked": true,
+        "reason": "OpenAI key 'OpenAI' is over its $90 monthly allowance ($90.12 recorded this month)"
+      }
+    },
+    {
+      "name": "exactly at the allowance blocks",
+      "now": "2026-12-01T10:00:00Z",
+      "route": "openai",
+      "activeKey": {
+        "id": "default",
+        "name": "OpenAI"
+      },
+      "slots": {
+        "openai": [
+          {
+            "id": "default",
+            "name": "OpenAI",
+            "allowance_usd": 90
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261201-000000",
+          "started_at": "2026-12-01T00:00:00Z",
+          "cost_usd": 90,
+          "provider_route": "openai",
+          "provider_key": null
+        }
+      ],
+      "expect": {
+        "allowanceUsd": 90,
+        "monthUsd": 90,
+        "blocked": true,
+        "reason": "OpenAI key 'OpenAI' is at its $90 monthly allowance ($90.00 recorded this month)"
+      }
+    },
+    {
+      "name": "last month's spend does not count (month rolled over)",
+      "now": "2026-12-01T00:30:00Z",
+      "route": "openai",
+      "activeKey": {
+        "id": "default",
+        "name": "OpenAI"
+      },
+      "slots": {
+        "openai": [
+          {
+            "id": "default",
+            "name": "OpenAI",
+            "allowance_usd": 90
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261130-235900",
+          "started_at": "2026-11-30T23:59:00Z",
+          "cost_usd": 95,
+          "provider_route": "openai",
+          "provider_key": null
+        }
+      ],
+      "expect": {
+        "allowanceUsd": 90,
+        "monthUsd": 0,
+        "blocked": false,
+        "reason": null
+      }
+    },
+    {
+      "name": "run without started_at is dated by its run id stamp",
+      "now": "2026-12-15T10:00:00Z",
+      "route": "anthropic",
+      "activeKey": null,
+      "slots": {
+        "anthropic": [
+          {
+            "id": "default",
+            "name": "Anthropic",
+            "allowance_usd": 100
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261202-030000",
+          "cost_usd": 100,
+          "provider_route": "anthropic",
+          "provider_key": null
+        }
+      ],
+      "expect": {
+        "allowanceUsd": 100,
+        "monthUsd": 100,
+        "blocked": true,
+        "reason": "Anthropic key 'Anthropic' is at its $100 monthly allowance ($100.00 recorded this month)"
+      }
+    },
+    {
+      "name": "default key with no allowance on its slot has no limit (the route budget is only a display bar)",
+      "now": "2026-12-01T10:00:00Z",
+      "route": "anthropic",
+      "activeKey": {
+        "id": "default",
+        "name": "Anthropic"
+      },
+      "slots": {
+        "anthropic": [
+          {
+            "id": "default",
+            "name": "Anthropic",
+            "allowance_usd": null
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261201-000000",
+          "started_at": "2026-12-01T00:00:00Z",
+          "cost_usd": 500,
+          "provider_route": "anthropic",
+          "provider_key": null
+        }
+      ],
+      "expect": {
+        "allowanceUsd": null,
+        "monthUsd": 500,
+        "blocked": false,
+        "reason": null
+      }
+    },
+    {
+      "name": "a named key does not inherit the route budget, and spend splits by key name",
+      "now": "2026-12-01T10:00:00Z",
+      "route": "anthropic",
+      "activeKey": {
+        "id": "k-2",
+        "name": "anthropic 200"
+      },
+      "slots": {
+        "anthropic": [
+          {
+            "id": "default",
+            "name": "Anthropic",
+            "allowance_usd": 50
+          },
+          {
+            "id": "k-2",
+            "name": "Anthropic 200",
+            "allowance_usd": 200
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261201-000000",
+          "started_at": "2026-12-01T00:00:00Z",
+          "cost_usd": 80,
+          "provider_route": "anthropic",
+          "provider_key": {
+            "id": "k-9",
+            "name": "Anthropic 200"
+          }
+        },
+        {
+          "run_id": "a__m__r2__20261201-020000",
+          "started_at": "2026-12-01T02:00:00Z",
+          "cost_usd": 70,
+          "provider_route": "anthropic",
+          "provider_key": null
+        }
+      ],
+      "expect": {
+        "allowanceUsd": 200,
+        "monthUsd": 80,
+        "blocked": false,
+        "reason": null
+      }
+    },
+    {
+      "name": "allowance 0 is a kill switch",
+      "now": "2026-12-01T10:00:00Z",
+      "route": "google",
+      "activeKey": {
+        "id": "k-3",
+        "name": "Gemini"
+      },
+      "slots": {
+        "google": [
+          {
+            "id": "k-3",
+            "name": "Gemini",
+            "allowance_usd": 0
+          }
+        ]
+      },
+      "runs": [],
+      "expect": {
+        "allowanceUsd": 0,
+        "monthUsd": 0,
+        "blocked": true,
+        "reason": "Google key 'Gemini' has a $0 monthly allowance, which blocks all paid runs on it ($0.00 recorded this month)"
+      }
+    },
+    {
+      "name": "failed and unpriced runs: null cost adds nothing, other routes do not count",
+      "now": "2026-12-01T10:00:00Z",
+      "route": "openai",
+      "activeKey": {
+        "id": "default",
+        "name": "OpenAI"
+      },
+      "slots": {
+        "openai": [
+          {
+            "id": "default",
+            "name": "OpenAI",
+            "allowance_usd": 10
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261201-000000",
+          "started_at": "2026-12-01T00:00:00Z",
+          "cost_usd": null,
+          "provider_route": "openai",
+          "provider_key": null
+        },
+        {
+          "run_id": "a__m__r2__20261201-010000",
+          "started_at": "2026-12-01T01:00:00Z",
+          "cost_usd": 4.25,
+          "provider_route": "openai",
+          "provider_key": null
+        },
+        {
+          "run_id": "a__m__r3__20261201-020000",
+          "started_at": "2026-12-01T02:00:00Z",
+          "cost_usd": 99,
+          "provider_route": "anthropic",
+          "provider_key": null
+        },
+        {
+          "run_id": "a__m__r4__20261201-030000",
+          "started_at": "2026-12-01T03:00:00Z",
+          "cost_usd": 99,
+          "provider_route": null,
+          "provider_key": null
+        }
+      ],
+      "expect": {
+        "allowanceUsd": 10,
+        "monthUsd": 4.25,
+        "blocked": false,
+        "reason": null
+      }
+    },
+    {
+      "name": "fractional allowance prints with cents",
+      "now": "2026-12-01T10:00:00Z",
+      "route": "openrouter",
+      "activeKey": null,
+      "slots": {
+        "openrouter": [
+          {
+            "id": "default",
+            "name": "OpenRouter",
+            "allowance_usd": 12.5
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_id": "a__m__r1__20261201-000000",
+          "started_at": "2026-12-01T00:00:00Z",
+          "cost_usd": 13,
+          "provider_key": null
+        }
+      ],
+      "expect": {
+        "allowanceUsd": 12.5,
+        "monthUsd": 13,
+        "blocked": true,
+        "reason": "OpenRouter key 'OpenRouter' is over its $12.50 monthly allowance ($13.00 recorded this month)"
+      }
+    }
+  ]
+}

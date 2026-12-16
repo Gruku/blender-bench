@@ -1,0 +1,228 @@
+* { box-sizing: border-box; }
+
+/* Committed single-theme page: a 1999 dot-com front door around a live IRIX-era bench. */
+html { background: #000; }
+
+/* ---------- Win9x-era scrollbars (beveled grey thumb/track) ---------- */
+html { scrollbar-color: #a8a8a8 #5f5f5f; scrollbar-width: auto; }
+::-webkit-scrollbar { width: 16px; height: 16px; }
+::-webkit-scrollbar-track { background: #5f5f5f;
+  border: 1px solid; border-color: #404040 #e2e2e2 #e2e2e2 #404040; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#b8b8b8, #9e9e9e);
+  border: 1px solid; border-color: #e2e2e2 #404040 #404040 #e2e2e2; }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(#c6c6c6, #a8a8a8); }
+::-webkit-scrollbar-button { background: linear-gradient(#b8b8b8, #9e9e9e);
+  border: 1px solid; border-color: #e2e2e2 #404040 #404040 #e2e2e2; display: block; height: 16px; width: 16px; }
+::-webkit-scrollbar-corner { background: #5f5f5f; }
+body { background: #000; color: #c0c0c0; margin: 0; padding: 0 14px 40px;
+       font: 12px/1.55 Verdana, Geneva, sans-serif; }
+.page { max-width: 960px; margin: 0 auto; text-align: center; }
+/* section pages: an era-chromed body sits in a contained band under the masthead */
+.sec { max-width: 1280px; margin: 20px auto 0; }
+.scrollx { overflow-x: auto; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.vote-note { font-size: 10px; color: #909090; margin: 14px 0 0; }
+.vote-note b { color: #ffcc66; }
+
+/* about (Era D text page) */
+.prose { max-width: 640px; margin: 20px auto 0; text-align: left; }
+.prose p { margin: 0 0 12px; }
+/* A real heading that keeps the look of the title bar or section label it replaced: any class rule outranks this. */
+:where(h1.as-title) { font: inherit; margin: 0; }
+/* Headings search engines and screen readers need on pages whose design has no title. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.prose .hd { color: #ff7f00; font: 900 13px "Arial Black", Arial, sans-serif; margin: 22px 0 8px; text-align: center; }
+.prose a { color: #00ccff; }
+a { color: #00ccff; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid #ff7f00; outline-offset: 1px; }
+
+/* ---------- masthead (blender.nl 1999) ---------- */
+.logo { font: 900 34px "Arial Black", Arial, sans-serif; color: #ff7f00; letter-spacing: 1px;
+        text-shadow: 3px 3px 0 #642f00; margin: 26px 0 0; }
+.logo .free { color: #ffee00; }
+.tag { color: #ffcc00; font-size: 11px; margin: 5px 0 14px; font-style: italic; }
+.nav { display: flex; justify-content: center; gap: 2px; margin: 0 auto 8px; max-width: 640px; }
+.nav span, .nav a { flex: 1; padding: 5px 2px; background: #3a3a3a; color: #00ccff;
+      border: 2px solid; border-color: #6e6e6e #171717 #171717 #6e6e6e;
+      text-decoration: underline; font-weight: 700; font-size: 11px; }
+.nav .here { background: #5a2d00; color: #ffcc66; border-color: #171717 #6e6e6e #6e6e6e #171717;
+             text-decoration: none; }
+/* /vote: the booth owns the screen, so the masthead is one slim band (no tagline or ticker). */
+.vote-masthead .logo { font-size: 22px; margin: 6px 0 0; text-shadow: 2px 2px 0 #642f00; }
+.vote-masthead .tag, .vote-masthead .nav + div { display: none; }
+.vote-masthead .nav { margin-bottom: 4px; }
+.vote-masthead .nav a, .vote-masthead .nav span { padding-block: 3px; }
+.rule { height: 2px; border: 0; margin: 14px auto; max-width: 640px;
+        background: linear-gradient(90deg, #000, #808080, #000); }
+.new { display: inline-block; background: #ffee00; color: #cc0000; font: 900 9px Arial, sans-serif;
+       padding: 1px 4px; margin-left: 6px; transform: rotate(-4deg); }
+
+/* home hero call-to-action → /vote. A sticker slapped beside the main header —
+   absolutely positioned so it takes ZERO vertical flow space; the booth owns the
+   fold. Static rotation is part of the sticker look (not hover motion). Falls
+   back to an in-flow pill on narrow viewports where it would collide with nav.
+   Negative `right` pushes it clear of the 640px nav row (which ends 160px inside
+   the 960px page) so it can never crowd the last nav item; the 1250px breakpoint
+   guarantees the margin it hangs into exists. */
+.home-hero { position: relative; }
+.home-hero .vote-cta { position: absolute; top: 10px; right: -34px; transform: rotate(5deg);
+            flex-direction: column; gap: 2px; max-width: 180px; text-align: center; margin: 0; }
+.vote-cta { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 7px;
+            margin: 4px auto 2px; padding: 6px 14px 7px; text-decoration: none; letter-spacing: 0.03em;
+            font: 900 13px "Arial Black", Arial, sans-serif; color: #2a1400;
+            background: linear-gradient(#ffb04a, #f0851f);
+            border: 2px solid; border-color: #ffd9a0 #7a3c05 #7a3c05 #ffd9a0; }
+@media (max-width: 1250px) {
+  .home-hero .vote-cta { position: static; transform: none; flex-direction: row; align-items: baseline;
+            max-width: none; margin: 4px auto 2px; }
+}
+.vote-cta:hover { background: linear-gradient(#ffbe63, #f79433); color: #000; }
+.vote-cta:focus-visible { outline: 2px solid #ffee00; outline-offset: 2px; }
+.vote-cta .vote-cta-star { color: #fff3d0; }
+.vote-cta .vote-cta-sub { display: inline; margin: 0; letter-spacing: 0.02em;
+            font: 700 10px Consolas, monospace; color: #4a2400; text-transform: none; }
+
+/* ---------- below-fold web sections ---------- */
+.stats-row { display: flex; justify-content: center; gap: 2px; margin: 22px auto 0; max-width: 640px; }
+.stat { flex: 1; background: #101010; border: 1px solid #404040; padding: 8px 4px; }
+.stat b { display: block; font: 700 18px Consolas, monospace; color: #33ff33; }
+.stat span { font-size: 9px; color: #909090; letter-spacing: 0.08em; }
+.cols { display: flex; gap: 18px; max-width: 760px; margin: 22px auto 0; text-align: left; flex-wrap: wrap; }
+.col { flex: 1; min-width: 280px; }
+.col .hd { color: #ff7f00; font: 900 13px "Arial Black", Arial, sans-serif; margin: 4px 0 8px; text-align: center; }
+.news { font-size: 11px; }
+.news li { margin: 5px 0; }
+.news .d { color: #808080; font: 10px Consolas, monospace; margin-right: 6px; }
+.steps { display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
+.step { display: flex; gap: 10px; background: #101010; border: 1px solid #404040; padding: 7px 10px; align-items: baseline; }
+.step b { font: 900 14px "Arial Black", Arial, sans-serif; color: #ffee00; }
+.lb-preview { margin: 22px auto 0; max-width: 760px; }
+.lb-preview table { border-collapse: separate; border-spacing: 1px; background: #707070;
+                    margin: 0 auto; font: 12.5px Verdana, sans-serif; font-variant-numeric: tabular-nums; width: 100%; }
+.lb-preview th { background: #003366; color: #fff; padding: 5px 12px; text-align: left; font-size: 11px; }
+.lb-preview td { background: #0d0d0d; color: #d4d4d4; padding: 6px 12px; text-align: left; }
+.lb-preview tr.sel td { background: #2a0d00; color: #ffaa33; font-weight: 700; }
+.lb-preview .r { text-align: right; }
+/* ---------- home sections (site refresh 2026-12-01): what it is, top of the bench, examples, vote ---------- */
+.home-body { text-align: left; }
+.home-intro, .home-examples { max-width: 760px; margin: 22px auto 0; }
+.home-intro p { text-align: center; margin: 0 0 12px; font-size: 12.5px; }
+.home-intro .hd, .home-hd { color: #ff7f00; font: 900 13px "Arial Black", Arial, sans-serif; margin: 4px 0 8px; text-align: center; }
+.home-intro .steps { margin: 0 auto; }
+.home-intro .stats-row { max-width: 100%; }
+.home-hd { margin: 22px 0 8px; }
+.lb-preview .home-hd { margin-top: 0; }
+.home-more { margin: 8px 0 0; text-align: center; font-size: 11px; }
+.ex-grid { display: flex; gap: 14px; flex-wrap: wrap; }
+.ex-card { flex: 1; min-width: 280px; background: #101010; border: 1px solid #404040; }
+.ex-media { position: relative; display: block; aspect-ratio: 4 / 3; background: #000; border-bottom: 1px solid #404040; }
+.ex-media:focus-visible { outline: 2px solid #ff7f00; outline-offset: -2px; }
+.ex-tag { position: absolute; left: 8px; top: 8px; background: #003366; color: #66ccff; border: 1px solid #0a4a7a;
+          font: 900 9px Arial, sans-serif; letter-spacing: 0.1em; padding: 2px 6px; }
+.ex-body { padding: 10px 12px 12px; }
+.ex-body h3 { margin: 0 0 4px; font: 900 14px "Arial Black", Arial, sans-serif; color: #ffcc66; }
+.ex-body p { margin: 0 0 6px; font-size: 11px; color: #c0c0c0; }
+.ex-meta { font: 10px Consolas, monospace; color: #909090; margin-bottom: 6px; }
+.ex-go { font-size: 11px; font-weight: 700; }
+
+/* ---------- roadmap / coming-soon cards ---------- */
+.roadmap { max-width: 760px; margin: 22px auto 0; text-align: left; }
+.roadmap .hd { color: #ff7f00; font: 900 13px "Arial Black", Arial, sans-serif; margin: 4px 0 8px; text-align: center; }
+.roadmap-grid { display: flex; gap: 14px; flex-wrap: wrap; }
+.rm-card { flex: 1; min-width: 240px; background: #101010; border: 1px solid #404040; padding: 10px 12px; }
+.rm-card h3 { font: 900 14px "Arial Black", Arial, sans-serif; color: #ffcc66; margin: 0 0 3px;
+              display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.rm-tag { font: 700 9px Consolas, monospace; color: #808080; letter-spacing: 0.12em; margin: 0 0 7px; }
+.rm-card p { margin: 0 0 8px; font-size: 11px; color: #c0c0c0; }
+.rm-list { margin: 0; padding-left: 16px; font-size: 11px; color: #a0a0a0; }
+.rm-list li { margin: 3px 0; }
+.soon { display: inline-block; background: #003366; color: #66ccff; font: 900 8px Arial, sans-serif;
+        padding: 1px 5px; letter-spacing: 0.08em; border: 1px solid #0a4a7a; }
+.rm-links { text-align: center; margin: 14px 0 0; font-size: 11px; }
+.rm-links a { color: #00ccff; font-weight: 700; }
+/* not-yet-live destination: reads as a link's sibling but is deliberately inert
+   (no href) until the repo is public — the SOON badge carries the state. */
+.rm-pending { color: #909090; font-weight: 700; }
+.rm-pending .soon { margin-left: 4px; vertical-align: 1px; }
+
+.uc { margin: 26px auto 0; max-width: 640px; height: 10px;
+      background: repeating-linear-gradient(-45deg, #ffee00 0 10px, #111 10px 20px); border: 1px solid #444; }
+.ring { font-size: 10px; color: #909090; margin-top: 12px; }
+.counter { margin: 12px 0 4px; font-size: 10px; color: #909090; }
+.counter b { font: 700 13px Consolas, monospace; background: #001a00; color: #33ff33;
+             padding: 2px 4px; border: 1px solid #333; letter-spacing: 3px; }
+.foot { font-size: 10px; color: #707070; margin-top: 6px; }
+
+/* ---------- real render window / gallery placeholders ---------- */
+.render-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.render-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.nocap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+         text-align: center; padding: 0 14px; color: #4f5f4f;
+         font: 11px/1.5 Consolas, monospace; letter-spacing: 0.06em; }
+.bench-caption { max-width: 1040px; margin: 8px auto 0; font-size: 10px; color: #808080; font-style: italic; text-align: center; }
+.lb-note { max-width: 640px; margin: 10px auto 0; font-size: 10px; color: #808080; text-align: center; }
+.run-detail-task { font-size: 11px; color: #c0c0c0; margin: 0 0 6px; }
+.run-detail-task a { color: #00ccff; }
+
+/* ---------- full-res render lightbox (Era window chrome) ---------- */
+.img-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+             background: rgba(0, 0, 0, 0.82); padding: 20px; }
+.img-modal-win { display: flex; flex-direction: column; max-width: 96vw; max-height: 94vh;
+                 background: #8f89a3; border: 2px solid; border-color: #c9c4d4 #4e4960 #4e4960 #c9c4d4; padding: 3px; }
+.img-modal-title { display: flex; align-items: center; gap: 10px; padding: 3px 4px 5px;
+                   color: #efedf5; font: 700 12px Tahoma, Verdana, sans-serif; }
+.img-modal-title .imw-name { margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.img-modal-title .imw-ctl { display: inline-flex; gap: 4px; flex: none; }
+.img-modal-title .imw-ctl .bl-btn { font: 700 11px Consolas, monospace; padding: 2px 8px; min-width: 34px; text-align: center; }
+.img-modal-body { position: relative; overflow: hidden; background: #000; border: 1px solid #3c3c3c;
+                  width: min(88vw, 1400px); height: min(80vh, 1000px);
+                  display: flex; align-items: center; justify-content: center; touch-action: none; }
+.img-modal-body.zoomed { cursor: grab; }
+.img-modal-img { max-width: 100%; max-height: 100%; object-fit: contain;
+                 transform-origin: center center; user-select: none; -webkit-user-drag: none; }
+.img-modal-foot { padding: 3px 6px; color: #cfccd8; font: 10px Consolas, monospace; text-align: center; }
+
+/* ---------- fullscreen 3D viewport modal (same Era window chrome, near-fullscreen) ---------- */
+.scene-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+               background: rgba(0, 0, 0, 0.82); padding: 16px; }
+.scene-modal-win { display: flex; flex-direction: column; width: 96vw; height: 94vh;
+                   background: #8f89a3; border: 2px solid; border-color: #c9c4d4 #4e4960 #4e4960 #c9c4d4; padding: 3px; }
+.scene-modal-title { display: flex; align-items: center; gap: 10px; padding: 3px 4px 5px;
+                     color: #efedf5; font: 700 12px Tahoma, Verdana, sans-serif; }
+.scene-modal-title .imw-name { margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene-modal-title .imw-ctl { display: inline-flex; gap: 4px; flex: none; }
+.scene-modal-title .imw-ctl .bl-btn { font: 700 11px Consolas, monospace; padding: 2px 8px; min-width: 34px; text-align: center; }
+/* The body is the viewer's mount; force the .viewer to fill it (its inline default is 220px). */
+.scene-modal-body { position: relative; overflow: auto; flex: 1; min-height: 0; border: 1px solid #3c3c3c; background: #45474b; }
+.scene-modal-body .viewer { height: 100%; }
+
+/* ---------- mobile shell ---------- */
+@media (max-width: 600px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body { padding: 0 4px 24px; font-size: 11px; }
+  .page, .sec, .prose { width: 100%; min-width: 0; }
+  .sec, .prose { margin-top: 12px; }
+  .logo { margin-top: 5px; font-size: clamp(20px, 6.6vw, 25px); line-height: 1; text-shadow: 2px 2px 0 #642f00; }
+  .tag { display: none; }
+  /* Every destination on screen: a grid that wraps, not a row that scrolls Vote, Runs and About out of sight. */
+  .nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; width: 100%; max-width: none;
+         margin: 5px 0 2px; }
+  .nav span, .nav a { display: flex; min-width: 0; min-height: 30px; align-items: center;
+                      justify-content: center; padding: 3px 2px; line-height: 1; }
+  .page > .nav + div { display: none; }
+  .home-hero .vote-cta, .vote-cta { width: 100%; min-height: 29px; margin: 2px auto 0;
+                                    padding: 3px 7px 4px; font-size: 11px; line-height: 1.1; }
+  .vote-cta .vote-cta-sub { display: none; }
+  .stats-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols { gap: 14px; }
+  .col, .rm-card, .ex-card { min-width: 0; flex-basis: 100%; }
+  .lb-preview { overflow-x: auto; }
+  .lb-preview table { min-width: 520px; }
+  .roadmap-grid { display: grid; grid-template-columns: 1fr; }
+  .img-modal, .scene-modal { padding: 4px; }
+  .img-modal-win, .scene-modal-win { width: 100%; max-width: 100%; height: calc(100dvh - 8px); max-height: none; }
+  .img-modal-body { width: 100%; height: auto; flex: 1; min-height: 0; }
+  .img-modal-title, .scene-modal-title { gap: 5px; }
+  .img-modal-title .imw-ctl .bl-btn, .scene-modal-title .imw-ctl .bl-btn { min-width: 40px; min-height: 36px; }
+}

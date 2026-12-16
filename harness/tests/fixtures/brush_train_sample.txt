@@ -1,0 +1,7 @@
+Loading dataset: 222 images, 34 eval
+Training 0/15000 steps ...
+Training 2999/15000 steps | loss 0.0412 | 412,345 splats
+Training 3000/15000 steps | loss 0.0409 | 415,002 splats
+Eval at 3000: psnr 24.31
+[2K
+Training 3150/15000 steps | loss 0.0398 | 421,777 splats

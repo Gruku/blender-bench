@@ -1,0 +1,12 @@
+{
+  "run_id": "smoke-cube__glm-5.2-raw__r1__20260101-000300",
+  "task": "smoke-cube",
+  "slug": "glm-5.2/raw",
+  "model": "zhipu/glm-5.2",
+  "harness": "raw",
+  "reasoning": null,
+  "status": "ok",
+  "done_declared": true,
+  "tool_calls": 8,
+  "cost_usd": 0.05
+}

@@ -1,0 +1,180 @@
+{
+  "//": "User intent: ONE set of privacy-redaction cases pinned for both the publish sanitizer (harness/blenderbench/transcript_safety.py redact_text) and the web's defence-in-depth (apps/web/lib/redact.ts redactText); both test suites run every case.",
+  "terms": [
+    "Kestrel",
+    "Northlab"
+  ],
+  "cases": [
+    {
+      "name": "runner path, raw backslashes, in a traceback",
+      "input": "File \"C:\\Users\\alice\\Downloads\\Telegram Desktop\\blender-bench-runner-windows\\.runner\\blender-mcp-v1.0.0\\addon\\mcp_to_blender_server.py\", line 230",
+      "expected": "File \"<runner>\\.runner\\blender-mcp-v1.0.0\\addon\\mcp_to_blender_server.py\", line 230"
+    },
+    {
+      "name": "runner path, JSON-escaped",
+      "input": "{\"message\": \"File \\\"C:\\\\Users\\\\alice\\\\Downloads\\\\Telegram Desktop\\\\blender-bench-runner-windows\\\\.runner\\\\x.py\\\", line 1\\nNameError\"}",
+      "expected": "{\"message\": \"File \\\"<runner>\\\\.runner\\\\x.py\\\", line 1\\nNameError\"}"
+    },
+    {
+      "name": "runner path, JSON-in-JSON (quad backslashes)",
+      "input": "\"text\": \"{\\\"message\\\": \\\"C:\\\\\\\\Users\\\\\\\\alice\\\\\\\\Downloads\\\\\\\\Telegram Desktop\\\\\\\\blender-bench-runner-windows\\\\\\\\runs\\\\\\\\a\\\\\\\\script.py\\\"}\"",
+      "expected": "\"text\": \"{\\\"message\\\": \\\"<runner>\\\\\\\\runs\\\\\\\\a\\\\\\\\script.py\\\"}\""
+    },
+    {
+      "name": "runner path, forward slashes, renamed download",
+      "input": "C:/Users/alice/Downloads/Telegram Desktop/blender-bench-runner-windows (1)/harness/x.py",
+      "expected": "<runner>/harness/x.py"
+    },
+    {
+      "name": "dev repo path, JSON-escaped",
+      "input": "\"C:\\\\Users\\\\devuser\\\\Files\\\\Projects\\\\Blender-Bench\\\\harness\\\\blenderbench\\\\cli.py\"",
+      "expected": "\"<repo>\\\\harness\\\\blenderbench\\\\cli.py\""
+    },
+    {
+      "name": "repo sibling worktree folder",
+      "input": "C:\\Users\\devuser\\Files\\Projects\\Blender-Bench-worktrees\\eval\\x.py",
+      "expected": "<repo>\\eval\\x.py"
+    },
+    {
+      "name": "repo checkout outside a user profile",
+      "input": "D:/example\\Blender-Bench\\transcript-privacy\\x.json",
+      "expected": "<repo>\\transcript-privacy\\x.json"
+    },
+    {
+      "name": "any user name, any drive",
+      "input": "D:\\Users\\Some.Name\\AppData\\Local\\Temp\\tmp1.py",
+      "expected": "<home>\\AppData\\Local\\Temp\\tmp1.py"
+    },
+    {
+      "name": "user name with a space",
+      "input": "C:\\Users\\John Smith\\Documents\\a.blend",
+      "expected": "<home>\\Documents\\a.blend"
+    },
+    {
+      "name": "bare profile path ends the string",
+      "input": "cwd: C:\\Users\\alice",
+      "expected": "cwd: <home>"
+    },
+    {
+      "name": "profile path right after a JSON \\n escape",
+      "input": "\"line one\\nC:\\\\Users\\\\alice\\\\x.txt\"",
+      "expected": "\"line one\\n<home>\\\\x.txt\""
+    },
+    {
+      "name": "unix homes and git-bash drive",
+      "input": "see /home/oai/share/a.png, /Users/alice/Library/x and /c/Users/alice/y",
+      "expected": "see <home>/share/a.png, <home>/Library/x and <home>/y"
+    },
+    {
+      "name": "personal folders outside a profile",
+      "input": "E:\\Downloads\\Telegram Desktop\\file.zip and C:\\Users\\x\\OneDrive - Contoso Ltd\\Docs\\a.txt",
+      "expected": "E:\\Downloads\\<dir>\\file.zip and <home>\\<dir>\\Docs\\a.txt"
+    },
+    {
+      "name": "private IPs go, loopback/public/versions stay",
+      "input": "lan 192.168.7.21:8767, 10.0.0.5, 172.20.3.4, tailscale 100.101.102.103; keep 127.0.0.1:9876 8.8.8.8 build 10.0.26300.1 v172.16",
+      "expected": "lan <ip>:8767, <ip>, <ip>, tailscale <ip>; keep 127.0.0.1:9876 8.8.8.8 build 10.0.26300.1 v172.16"
+    },
+    {
+      "name": "emails go, Blender matmul stays",
+      "input": "mail jane.doe+x@gmail.com or ops@mail.example.org; v=mw@v.co; R@Matrix.Rotation(a,4,\"Z\"); o.matrix_world@v.co; M@bpy.app.handlers; @property",
+      "expected": "mail <email> or <email>; v=mw@v.co; R@Matrix.Rotation(a,4,\"Z\"); o.matrix_world@v.co; M@bpy.app.handlers; @property"
+    },
+    {
+      "name": "runner host field and the same name elsewhere in the text",
+      "input": "{\"runner\": \"DESKTOP-7Q2X9AB\", \"note\": \"resumed on DESKTOP-7Q2X9AB\"}",
+      "expected": "{\"runner\": \"<host>\", \"note\": \"resumed on <host>\"}"
+    },
+    {
+      "name": "escaped host field",
+      "input": "{\\\"runner\\\": \\\"Northlab\\\"}",
+      "expected": "{\\\"runner\\\": \\\"<host>\\\"}"
+    },
+    {
+      "name": "known host terms as words",
+      "input": "built on Kestrel's PC\\nNORTHLAB done; keep KestrelPC",
+      "expected": "built on <host>'s PC\\n<host> done; keep KestrelPC"
+    },
+    {
+      "name": "ordinary words survive",
+      "input": "I am proud of the windows facing home; the runner said Users can relax.",
+      "expected": "I am proud of the windows facing home; the runner said Users can relax."
+    },
+    {
+      "name": "urls survive",
+      "input": "https://api.github.com/users/foo and https://example.com/home/page",
+      "expected": "https://api.github.com/users/foo and https://example.com/home/page"
+    },
+    {
+      "name": "base64 survives",
+      "input": "\"image_b64\": \"iVBORw0KGgoAAAANSUhEUg/home/abcAAAA/Users/xyzQQ==\"",
+      "expected": "\"image_b64\": \"iVBORw0KGgoAAAANSUhEUg/home/abcAAAA/Users/xyzQQ==\""
+    },
+    {
+      "name": "placeholders are stable (idempotent)",
+      "input": "<home>\\x <runner>\\.runner <repo>\\y <dir> <user> <ip> <host> <email> <secret>",
+      "expected": "<home>\\x <runner>\\.runner <repo>\\y <dir> <user> <ip> <host> <email> <secret>"
+    },
+    {
+      "name": "credentials kept when secrets is off (transcripts are withheld instead)",
+      "input": "{\"k\": \"sk-or-v1-0123456789abcdef0123456789abcdef0123\"}",
+      "expected": "{\"k\": \"sk-or-v1-0123456789abcdef0123456789abcdef0123\"}"
+    },
+    {
+      "name": "credentials blanked when secrets is on, JSON stays valid",
+      "secrets": true,
+      "input": "{\"k\": \"sk-or-v1-0123456789abcdef0123456789abcdef0123\", \"headers\": {\"Authorization\": \"Bearer sk-or-v1-0123456789abcdef0123456789abcdef0123\"}}",
+      "expected": "{\"k\": \"<secret>\", \"headers\": {\"Authorization\": \"Bearer <secret>\"}}"
+    },
+    {
+      "name": "non-ASCII name as a JSON backslash-u escape",
+      "input": "\"C:\\\\Users\\\\pr\\u00f6ud\\\\x.py\"",
+      "expected": "\"<home>\\\\x.py\""
+    },
+    {
+      "name": "non-ASCII name escaped twice (JSON-in-JSON)",
+      "input": "\\\"C:\\\\\\\\Users\\\\\\\\pr\\\\\\u00f6ud\\\\\\\\x.py\\\"",
+      "expected": "\\\"<home>\\\\\\\\x.py\\\""
+    },
+    {
+      "name": "all-Cyrillic name, escaped",
+      "input": "\"C:\\\\Users\\\\\\u041e\\u043b\\u0435\\u043d\\u0430\\\\Desktop\"",
+      "expected": "\"<home>\\\\Desktop\""
+    },
+    {
+      "name": "all-Cyrillic name, raw",
+      "input": "C:\\Users\\Олена\\x",
+      "expected": "<home>\\x"
+    },
+    {
+      "name": "name with a space and no separator after it",
+      "input": "\"C:\\\\Users\\\\John Smith\", cwd C:\\Users\\John Smith",
+      "expected": "\"<home>\", cwd <home>"
+    },
+    {
+      "name": "URL-encoded separators",
+      "input": "C:%5CUsers%5Cbob%5Cblender-bench-runner-windows%5Cx",
+      "expected": "<runner>%5Cx"
+    },
+    {
+      "name": "backslash-u 005c separators",
+      "input": "C:\\u005cUsers\\u005cbob\\u005cx",
+      "expected": "<home>\\u005cx"
+    },
+    {
+      "name": "WSL home seen from Windows",
+      "input": "\\\\wsl$\\Ubuntu\\home\\alice\\x",
+      "expected": "\\\\wsl$\\Ubuntu<home>\\x"
+    },
+    {
+      "name": "UNC server names, raw and JSON-escaped; long-path prefix",
+      "input": "copy \\\\FILESRV\\share\\a; \"\\\\\\\\FILESRV\\\\share\\\\a\"; \\\\?\\C:\\Users\\bob\\y",
+      "expected": "copy \\\\<host>\\share\\a; \"\\\\\\\\<host>\\\\share\\\\a\"; \\\\?\\<home>\\y"
+    },
+    {
+      "name": "unix name ends at punctuation",
+      "input": "see /home/alice's notes",
+      "expected": "see <home>'s notes"
+    }
+  ]
+}

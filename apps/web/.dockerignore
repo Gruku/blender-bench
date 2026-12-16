@@ -1,0 +1,15 @@
+node_modules
+.next
+.next-dev
+.next-lab
+.next-corrupt
+*.tsbuildinfo
+# Next auto-loads .env* during `npm run build`. A dev .env.local reaching the
+# build bakes BENCH_DEV=1 into prerendered pages (dev nav links ship to prod);
+# production config comes from docker-compose only.
+.env*
+.git
+.gitignore
+Dockerfile
+.dockerignore
+npm-debug.log*

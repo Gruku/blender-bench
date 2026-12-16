@@ -1,0 +1,8 @@
+{
+  "name": "bench-splat-transform",
+  "private": true,
+  "description": "User intent: pin the splat converter the runner's splat job runs (SOG LOD export), installed by runner setup into .runner/tools/splat-transform with npm ci.",
+  "dependencies": {
+    "@playcanvas/splat-transform": "3.12.0"
+  }
+}
