@@ -118,6 +118,8 @@ def env(tmp_path, monkeypatch):
     for var in ("FAKE_NO_MOTION", "FAKE_ENV_FAIL", "FAKE_TRAIN", "FAKE_BENCH", "FAKE_PSNR", "FAKE_BLANK",
                 splat.WORK_DIR_ENV, splat.JOB_ID_ENV):
         monkeypatch.delenv(var, raising=False)
+    # The fake trainer reports a fake GPU. Sample it without requiring a host GPU.
+    monkeypatch.setattr(splat._VramPeak, "_sample", lambda self: setattr(self, "peak_mb", 5000))
     monkeypatch.setattr(splat, "MIN_FREE_GB_RUNS_DRIVE", 0.0)
     monkeypatch.setattr(splat, "MIN_FREE_GB", 0.0)  # this PC's free space must not matter
     root = tmp_path / "runnerroot"
