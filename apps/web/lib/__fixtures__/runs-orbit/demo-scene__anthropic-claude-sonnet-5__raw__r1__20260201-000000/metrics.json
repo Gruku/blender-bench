@@ -1,0 +1,8 @@
+{
+  "run_id": "demo-scene__anthropic-claude-sonnet-5__raw__r1__20260201-000000",
+  "task": "demo-scene",
+  "model": "anthropic/claude-sonnet-5",
+  "harness": "raw",
+  "status": "ok",
+  "capture": {}
+}

@@ -1,0 +1,177 @@
+contestants:
+  - slug: sonnet-5
+    model: anthropic/claude-sonnet-5
+    vision: true
+  - slug: gpt-5.6-luna
+    model: openai/gpt-5.6-luna
+    vision: true
+  - slug: gpt-5.6-terra
+    model: openai/gpt-5.6-terra
+    vision: true
+  - slug: glm-5.2
+    model: z-ai/glm-5.2
+    vision: false   # glm-5.2 has no image-input endpoint on OpenRouter
+  - slug: gpt-5.6-sol
+    model: openai/gpt-5.6-sol
+    vision: true
+  # Reasoning-budget variants — same model, distinct slug => distinct leaderboard entry.
+  - slug: sonnet-5/think-high
+    model: anthropic/claude-sonnet-5
+    vision: true
+    reasoning: {effort: high}
+  - slug: sonnet-5/think-low
+    model: anthropic/claude-sonnet-5
+    vision: true
+    reasoning: {effort: low}
+  - slug: gemini-3.5-flash/think-medium
+    model: google/gemini-3.5-flash
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-opus-4.8/think-medium
+    model: anthropic/claude-opus-4.8
+    vision: true
+    reasoning: {effort: medium}
+  - slug: gemma-4-31b-it
+    model: google/gemma-4-31b-it
+    vision: true
+  - slug: deepseek-v4-flash
+    model: deepseek/deepseek-v4-flash
+    vision: false
+  - slug: deepseek-v4-pro
+    model: deepseek/deepseek-v4-pro
+    vision: false
+  - slug: gemini-3.1-flash-lite
+    model: google/gemini-3.1-flash-lite
+    vision: true
+  - slug: gpt-5.6-luna/think-max
+    model: openai/gpt-5.6-luna
+    vision: true
+    reasoning: {effort: max}
+  - slug: claude-fable-5/think-medium
+    model: anthropic/claude-fable-5
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-haiku-4.5/think-xhigh
+    model: anthropic/claude-haiku-4.5
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gemini-3.6-flash/think-medium
+    model: google/gemini-3.6-flash
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-opus-5/think-medium
+    model: anthropic/claude-opus-5
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-opus-5/think-xhigh
+    model: anthropic/claude-opus-5
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gpt-5.6-sol/think-medium
+    model: openai/gpt-5.6-sol
+    vision: true
+    reasoning: {effort: medium}
+  - slug: deepseek-v4-flash-0731/think-max
+    model: deepseek/deepseek-v4-flash-0731
+    vision: false
+    reasoning: {effort: max}
+  - slug: gpt-6-astra/think-medium
+    model: openai/gpt-6-astra
+    vision: true
+    reasoning: {effort: medium}
+  - slug: gpt-6-astra/think-xhigh
+    model: openai/gpt-6-astra
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gpt-6-astra/think-max
+    model: openai/gpt-6-astra
+    vision: true
+    reasoning: {effort: max}
+  - slug: claude-fable-5.1/think-medium
+    model: anthropic/claude-fable-5.1
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-fable-5.2/think-high
+    model: anthropic/claude-fable-5.2
+    vision: true
+    reasoning: {effort: high}
+  - slug: claude-fable-5.2/think-low
+    model: anthropic/claude-fable-5.2
+    vision: true
+    reasoning: {effort: low}
+  - slug: gemini-3.8-flash/think-medium
+    model: google/gemini-3.8-flash
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-opus-5.5/think-xhigh
+    model: anthropic/claude-opus-5.5
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: claude-opus-5.5/think-high
+    model: anthropic/claude-opus-5.5
+    vision: true
+    reasoning: {effort: high}
+  - slug: claude-opus-5.5/think-medium
+    model: anthropic/claude-opus-5.5
+    vision: true
+    reasoning: {effort: medium}
+  - slug: gpt-6-luna/think-xhigh
+    model: openai/gpt-6-luna
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gpt-6-sol/think-xhigh
+    model: openai/gpt-6-sol
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: claude-haiku-5.5/think-xhigh
+    model: anthropic/claude-haiku-5.5
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gpt-6.1-sol/think-xhigh
+    model: openai/gpt-6.1-sol
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gpt-6.2-sol/think-xhigh
+    model: openai/gpt-6.2-sol
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gpt-6.2-astra/think-medium
+    model: openai/gpt-6.2-astra
+    vision: true
+    reasoning: {effort: medium}
+  - slug: gpt-6.2-astra/think-xhigh
+    model: openai/gpt-6.2-astra
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gemini-4-carbon/think-medium
+    model: google/gemini-4-carbon
+    vision: true
+    reasoning: {effort: medium}
+  - slug: gemini-4-neon/think-xhigh
+    model: google/gemini-4-neon
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gemini-4-argon/think-medium
+    model: google/gemini-4-argon
+    vision: true
+    reasoning: {effort: medium}
+  - slug: gemini-4-hydrogen/think-medium
+    model: google/gemini-4-hydrogen
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-sonnet-5.5/think-medium
+    model: anthropic/claude-sonnet-5.5
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-sonnet-5.5/think-xhigh
+    model: anthropic/claude-sonnet-5.5
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: gpt-6.3-astra/think-medium
+    model: openai/gpt-6.3-astra
+    vision: true
+    reasoning: {effort: medium}
+  - slug: gpt-6.3-astra/think-xhigh
+    model: openai/gpt-6.3-astra
+    vision: true
+    reasoning: {effort: xhigh}

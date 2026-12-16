@@ -1,0 +1,12 @@
+{
+  "run_id": "smoke-cube__sonnet-5-raw__r1__20260101-000500",
+  "task": "smoke-cube",
+  "slug": "sonnet-5/raw",
+  "model": "anthropic/claude-sonnet-5",
+  "harness": "raw",
+  "reasoning": null,
+  "status": "ok",
+  "done_declared": true,
+  "tool_calls": 10,
+  "cost_usd": 0.06
+}

@@ -1,0 +1,82 @@
+{
+  "code": [
+    "LICENSE",
+    "LICENSE-DATA",
+    "apps/runner/assets/fonts/DMSans-OFL.txt",
+    "apps/runner/assets/fonts/JetBrainsMono-OFL.txt",
+    "apps/console/console",
+    "apps/console/pyproject.toml",
+    "apps/console/README.md",
+    "apps/console/uv.lock",
+    "harness/blenderbench",
+    "harness/vendor/blender_mcp_official/ORIGIN.md",
+    "harness/pyproject.toml",
+    "harness/uv.lock",
+    "harness/config.toml",
+    "tools/glb-optimize/package.json",
+    "tools/glb-optimize/package-lock.json",
+    "tools/glb-optimize/optimize.mjs",
+    "tools/splat-spike/render_views.py",
+    "tools/splat-spike/sky_shell.py",
+    "tools/splat-spike/plan_quality.py",
+    "tools/splat-spike/render_keys.py",
+    "tools/splat-spike/splat_error.py",
+    "tools/splat-spike/view_planner.py",
+    "tools/splat-spike/anchor_views.py",
+    "tools/splat-spike/sky_equirect.py",
+    "tools/splat-spike/eval_dataset.py",
+    "tools/splat-spike/score_heldout.py",
+    "tools/splat-spike/scene_model.py",
+    "tools/splat-spike/probe_views.py",
+    "tools/splat-spike/render_video.py",
+    "tools/splat-spike/export_init.py",
+    "tools/splat-spike/flatten_rgba.py",
+    "tools/splat-spike/blank_psnr.py",
+    "tools/splat-spike/framespec.py",
+    "tools/splat-spike/ftgs_env_check.py",
+    "tools/splat-spike/ftgs_otter_fg.json",
+    "tools/splat-spike/ftgs_video.py",
+    "tools/splat-spike/ftgs_export_ply.py",
+    "tools/splat-spike/ftgs_train.py",
+    "tools/splat-spike/splat_floaters.py",
+    "tools/splat-spike/montage.py",
+    "tools/splat-transform/package.json",
+    "tools/splat-transform/package-lock.json",
+    "scripts/setup-and-start-runner.ps1",
+    "scripts/runner-tools.json",
+    "scripts/install-runner-tools.ps1",
+    "scripts/install-ftgs.ps1",
+    "scripts/install-ftgs-prereqs.ps1",
+    "scripts/start-runner.cmd",
+    "scripts/runner-task-entry.ps1",
+    "scripts/register-runner-task.ps1",
+    "scripts/runner-ctl.ps1",
+    "scripts/runner-lan-enable.ps1",
+    "docs/runner/README.md"
+  ],
+  "content": [
+    "tasks",
+    "harness/contestants.yaml"
+  ],
+  "exe": [
+    "apps/runner"
+  ],
+  "control": [
+    "scripts/runner-package-paths.json",
+    "scripts/build-runner-archive.ps1",
+    "scripts/publish-runner.ps1"
+  ],
+  "secret_globs": [
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.key",
+    "*.pfx",
+    "*.log"
+  ],
+  "secret_allow": [
+    ".env.example",
+    ".env.sample",
+    ".env.template"
+  ]
+}

@@ -1,0 +1,198 @@
+diff --git a/node_modules/playcanvas/build/playcanvas.dbg.js b/node_modules/playcanvas/build/playcanvas.dbg.js
+index 5c20a3b..598449a 100644
+--- a/node_modules/playcanvas/build/playcanvas.dbg.js
++++ b/node_modules/playcanvas/build/playcanvas.dbg.js
+@@ -157969,7 +157969,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+         vec2 focal = viewport_size.xy * vec2(center.projMat00, center.projMat11);
+         vec3 vp = camera_params.w == 1.0 ? vec3(0.0, 0.0, 1.0) : v;
+         vec2 J1 = focal / vp.z;
+-        vec2 J2 = -J1 / vp.z * vp.xy;
++        vec2 limJ = 1.3 / abs(vec2(center.projMat00, center.projMat11)); vec2 J2 = -J1 * clamp(vp.xy / vp.z, -limJ, limJ);
+         mat3 J = mat3(
+             J1.x, 0.0, J2.x,
+             0.0, J1.y, J2.y,
+@@ -158018,7 +158018,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+     float lambda2 = max(mid - radius, 0.1);
+ 
+     // Use the smaller viewport dimension to limit the kernel size relative to the screen resolution.
+-    float vmin = min(1024.0, min(viewport_size.x, viewport_size.y));
++    float vmin = 1048576.0;
+ 
+     float l1 = 2.0 * min(sqrt(2.0 * lambda1), vmin);
+     float l2 = 2.0 * min(sqrt(2.0 * lambda2), vmin);
+diff --git a/node_modules/playcanvas/build/playcanvas.dbg.mjs b/node_modules/playcanvas/build/playcanvas.dbg.mjs
+index ae33c1d..767bed9 100644
+--- a/node_modules/playcanvas/build/playcanvas.dbg.mjs
++++ b/node_modules/playcanvas/build/playcanvas.dbg.mjs
+@@ -156553,7 +156553,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+         vec2 focal = viewport_size.xy * vec2(center.projMat00, center.projMat11);
+         vec3 vp = camera_params.w == 1.0 ? vec3(0.0, 0.0, 1.0) : v;
+         vec2 J1 = focal / vp.z;
+-        vec2 J2 = -J1 / vp.z * vp.xy;
++        vec2 limJ = 1.3 / abs(vec2(center.projMat00, center.projMat11)); vec2 J2 = -J1 * clamp(vp.xy / vp.z, -limJ, limJ);
+         mat3 J = mat3(
+             J1.x, 0.0, J2.x,
+             0.0, J1.y, J2.y,
+@@ -156602,7 +156602,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+     float lambda2 = max(mid - radius, 0.1);
+ 
+     // Use the smaller viewport dimension to limit the kernel size relative to the screen resolution.
+-    float vmin = min(1024.0, min(viewport_size.x, viewport_size.y));
++    float vmin = 1048576.0;
+ 
+     float l1 = 2.0 * min(sqrt(2.0 * lambda1), vmin);
+     float l2 = 2.0 * min(sqrt(2.0 * lambda2), vmin);
+diff --git a/node_modules/playcanvas/build/playcanvas.dbg/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js b/node_modules/playcanvas/build/playcanvas.dbg/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js
+index 1c98507..633c22a 100644
+--- a/node_modules/playcanvas/build/playcanvas.dbg/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js
++++ b/node_modules/playcanvas/build/playcanvas.dbg/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js
+@@ -66,7 +66,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+         vec2 focal = viewport_size.xy * vec2(center.projMat00, center.projMat11);
+         vec3 vp = camera_params.w == 1.0 ? vec3(0.0, 0.0, 1.0) : v;
+         vec2 J1 = focal / vp.z;
+-        vec2 J2 = -J1 / vp.z * vp.xy;
++        vec2 limJ = 1.3 / abs(vec2(center.projMat00, center.projMat11)); vec2 J2 = -J1 * clamp(vp.xy / vp.z, -limJ, limJ);
+         mat3 J = mat3(
+             J1.x, 0.0, J2.x,
+             0.0, J1.y, J2.y,
+@@ -115,7 +115,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+     float lambda2 = max(mid - radius, 0.1);
+ 
+     // Use the smaller viewport dimension to limit the kernel size relative to the screen resolution.
+-    float vmin = min(1024.0, min(viewport_size.x, viewport_size.y));
++    float vmin = 1048576.0;
+ 
+     float l1 = 2.0 * min(sqrt(2.0 * lambda1), vmin);
+     float l2 = 2.0 * min(sqrt(2.0 * lambda2), vmin);
+diff --git a/node_modules/playcanvas/build/playcanvas.js b/node_modules/playcanvas/build/playcanvas.js
+index 07c4201..4e1ece3 100644
+--- a/node_modules/playcanvas/build/playcanvas.js
++++ b/node_modules/playcanvas/build/playcanvas.js
+@@ -101108,7 +101108,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 		vec2 focal = viewport_size.xy * vec2(center.projMat00, center.projMat11);
+ 		vec3 vp = camera_params.w == 1.0 ? vec3(0.0, 0.0, 1.0) : v;
+ 		vec2 J1 = focal / vp.z;
+-		vec2 J2 = -J1 / vp.z * vp.xy;
++		vec2 limJ = 1.3 / abs(vec2(center.projMat00, center.projMat11)); vec2 J2 = -J1 * clamp(vp.xy / vp.z, -limJ, limJ);
+ 		mat3 J = mat3(
+ 			J1.x, 0.0, J2.x,
+ 			0.0, J1.y, J2.y,
+@@ -101141,7 +101141,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 	float radius = length(vec2((diagonal1 - diagonal2) / 2.0, offDiagonal));
+ 	float lambda1 = mid + radius;
+ 	float lambda2 = max(mid - radius, 0.1);
+-	float vmin = min(1024.0, min(viewport_size.x, viewport_size.y));
++	float vmin = 1048576.0;
+ 	float l1 = 2.0 * min(sqrt(2.0 * lambda1), vmin);
+ 	float l2 = 2.0 * min(sqrt(2.0 * lambda2), vmin);
+ 	vec2 c = center.proj.ww * viewport_size.zw;
+diff --git a/node_modules/playcanvas/build/playcanvas.mjs b/node_modules/playcanvas/build/playcanvas.mjs
+index 5bda8af..bb35a05 100644
+--- a/node_modules/playcanvas/build/playcanvas.mjs
++++ b/node_modules/playcanvas/build/playcanvas.mjs
+@@ -98489,7 +98489,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 		vec2 focal = viewport_size.xy * vec2(center.projMat00, center.projMat11);
+ 		vec3 vp = camera_params.w == 1.0 ? vec3(0.0, 0.0, 1.0) : v;
+ 		vec2 J1 = focal / vp.z;
+-		vec2 J2 = -J1 / vp.z * vp.xy;
++		vec2 limJ = 1.3 / abs(vec2(center.projMat00, center.projMat11)); vec2 J2 = -J1 * clamp(vp.xy / vp.z, -limJ, limJ);
+ 		mat3 J = mat3(
+ 			J1.x, 0.0, J2.x,
+ 			0.0, J1.y, J2.y,
+@@ -98522,7 +98522,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 	float radius = length(vec2((diagonal1 - diagonal2) / 2.0, offDiagonal));
+ 	float lambda1 = mid + radius;
+ 	float lambda2 = max(mid - radius, 0.1);
+-	float vmin = min(1024.0, min(viewport_size.x, viewport_size.y));
++	float vmin = 1048576.0;
+ 	float l1 = 2.0 * min(sqrt(2.0 * lambda1), vmin);
+ 	float l2 = 2.0 * min(sqrt(2.0 * lambda2), vmin);
+ 	vec2 c = center.proj.ww * viewport_size.zw;
+diff --git a/node_modules/playcanvas/build/playcanvas.prf.js b/node_modules/playcanvas/build/playcanvas.prf.js
+index 5b832b4..401f9ef 100644
+--- a/node_modules/playcanvas/build/playcanvas.prf.js
++++ b/node_modules/playcanvas/build/playcanvas.prf.js
+@@ -101303,7 +101303,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 		vec2 focal = viewport_size.xy * vec2(center.projMat00, center.projMat11);
+ 		vec3 vp = camera_params.w == 1.0 ? vec3(0.0, 0.0, 1.0) : v;
+ 		vec2 J1 = focal / vp.z;
+-		vec2 J2 = -J1 / vp.z * vp.xy;
++		vec2 limJ = 1.3 / abs(vec2(center.projMat00, center.projMat11)); vec2 J2 = -J1 * clamp(vp.xy / vp.z, -limJ, limJ);
+ 		mat3 J = mat3(
+ 			J1.x, 0.0, J2.x,
+ 			0.0, J1.y, J2.y,
+@@ -101336,7 +101336,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 	float radius = length(vec2((diagonal1 - diagonal2) / 2.0, offDiagonal));
+ 	float lambda1 = mid + radius;
+ 	float lambda2 = max(mid - radius, 0.1);
+-	float vmin = min(1024.0, min(viewport_size.x, viewport_size.y));
++	float vmin = 1048576.0;
+ 	float l1 = 2.0 * min(sqrt(2.0 * lambda1), vmin);
+ 	float l2 = 2.0 * min(sqrt(2.0 * lambda2), vmin);
+ 	vec2 c = center.proj.ww * viewport_size.zw;
+diff --git a/node_modules/playcanvas/build/playcanvas.prf.mjs b/node_modules/playcanvas/build/playcanvas.prf.mjs
+index 611a569..30ea5c2 100644
+--- a/node_modules/playcanvas/build/playcanvas.prf.mjs
++++ b/node_modules/playcanvas/build/playcanvas.prf.mjs
+@@ -98682,7 +98682,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 		vec2 focal = viewport_size.xy * vec2(center.projMat00, center.projMat11);
+ 		vec3 vp = camera_params.w == 1.0 ? vec3(0.0, 0.0, 1.0) : v;
+ 		vec2 J1 = focal / vp.z;
+-		vec2 J2 = -J1 / vp.z * vp.xy;
++		vec2 limJ = 1.3 / abs(vec2(center.projMat00, center.projMat11)); vec2 J2 = -J1 * clamp(vp.xy / vp.z, -limJ, limJ);
+ 		mat3 J = mat3(
+ 			J1.x, 0.0, J2.x,
+ 			0.0, J1.y, J2.y,
+@@ -98715,7 +98715,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 	float radius = length(vec2((diagonal1 - diagonal2) / 2.0, offDiagonal));
+ 	float lambda1 = mid + radius;
+ 	float lambda2 = max(mid - radius, 0.1);
+-	float vmin = min(1024.0, min(viewport_size.x, viewport_size.y));
++	float vmin = 1048576.0;
+ 	float l1 = 2.0 * min(sqrt(2.0 * lambda1), vmin);
+ 	float l2 = 2.0 * min(sqrt(2.0 * lambda2), vmin);
+ 	vec2 c = center.proj.ww * viewport_size.zw;
+diff --git a/node_modules/playcanvas/build/playcanvas.prf/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js b/node_modules/playcanvas/build/playcanvas.prf/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js
+index 4861b63..60be34a 100644
+--- a/node_modules/playcanvas/build/playcanvas.prf/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js
++++ b/node_modules/playcanvas/build/playcanvas.prf/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js
+@@ -40,7 +40,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 		vec2 focal = viewport_size.xy * vec2(center.projMat00, center.projMat11);
+ 		vec3 vp = camera_params.w == 1.0 ? vec3(0.0, 0.0, 1.0) : v;
+ 		vec2 J1 = focal / vp.z;
+-		vec2 J2 = -J1 / vp.z * vp.xy;
++		vec2 limJ = 1.3 / abs(vec2(center.projMat00, center.projMat11)); vec2 J2 = -J1 * clamp(vp.xy / vp.z, -limJ, limJ);
+ 		mat3 J = mat3(
+ 			J1.x, 0.0, J2.x,
+ 			0.0, J1.y, J2.y,
+@@ -73,7 +73,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 	float radius = length(vec2((diagonal1 - diagonal2) / 2.0, offDiagonal));
+ 	float lambda1 = mid + radius;
+ 	float lambda2 = max(mid - radius, 0.1);
+-	float vmin = min(1024.0, min(viewport_size.x, viewport_size.y));
++	float vmin = 1048576.0;
+ 	float l1 = 2.0 * min(sqrt(2.0 * lambda1), vmin);
+ 	float l2 = 2.0 * min(sqrt(2.0 * lambda2), vmin);
+ 	vec2 c = center.proj.ww * viewport_size.zw;
+diff --git a/node_modules/playcanvas/build/playcanvas/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js b/node_modules/playcanvas/build/playcanvas/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js
+index 4861b63..60be34a 100644
+--- a/node_modules/playcanvas/build/playcanvas/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js
++++ b/node_modules/playcanvas/build/playcanvas/src/scene/shader-lib/glsl/chunks/gsplat/vert/gsplatCorner.js
+@@ -40,7 +40,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 		vec2 focal = viewport_size.xy * vec2(center.projMat00, center.projMat11);
+ 		vec3 vp = camera_params.w == 1.0 ? vec3(0.0, 0.0, 1.0) : v;
+ 		vec2 J1 = focal / vp.z;
+-		vec2 J2 = -J1 / vp.z * vp.xy;
++		vec2 limJ = 1.3 / abs(vec2(center.projMat00, center.projMat11)); vec2 J2 = -J1 * clamp(vp.xy / vp.z, -limJ, limJ);
+ 		mat3 J = mat3(
+ 			J1.x, 0.0, J2.x,
+ 			0.0, J1.y, J2.y,
+@@ -73,7 +73,7 @@ bool initCornerCov(SplatSource source, SplatCenter center, out SplatCorner corne
+ 	float radius = length(vec2((diagonal1 - diagonal2) / 2.0, offDiagonal));
+ 	float lambda1 = mid + radius;
+ 	float lambda2 = max(mid - radius, 0.1);
+-	float vmin = min(1024.0, min(viewport_size.x, viewport_size.y));
++	float vmin = 1048576.0;
+ 	float l1 = 2.0 * min(sqrt(2.0 * lambda1), vmin);
+ 	float l2 = 2.0 * min(sqrt(2.0 * lambda2), vmin);
+ 	vec2 c = center.proj.ww * viewport_size.zw;

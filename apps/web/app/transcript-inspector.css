@@ -1,0 +1,168 @@
+.txi { --tx-bg:#111417; --tx-panel:#181d21; --tx-line:#303941; --tx-text:#d8e0e6;
+       --tx-dim:#81909b; --tx-cyan:#6ed8e6; --tx-green:#79d893; --tx-amber:#e3b55b;
+       --tx-red:#ef766f; background:var(--tx-bg); color:var(--tx-text); border:1px solid #30363b;
+       border-radius:7px; overflow:hidden; font:12px/1.5 Consolas,"Courier New",monospace;
+       box-shadow:0 14px 42px rgba(0,0,0,.42); }
+.txi-titlebar { min-height:38px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+                gap:12px; padding:7px 12px; background:linear-gradient(#2d3338,#23282d);
+                border-bottom:1px solid #090b0d; }
+.txi-titlebar > div:first-child { display:flex; gap:6px; }
+.txi-titlebar a { justify-self:end; color:var(--tx-cyan); font-size:10px; text-decoration:none; }
+.txi-titlebar a:hover { color:#b8f4fa; text-decoration:underline; }
+.txi-title { font-weight:700; letter-spacing:.14em; color:#eef4f7; }
+.txi-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px;
+           box-shadow:inset 0 -1px 1px rgba(0,0,0,.45); }
+.txi-dot.red { background:#d96862; }.txi-dot.amber { background:#d9a949; }.txi-dot.green { background:#62bd79; }
+
+.txi-toolbar { display:flex; align-items:flex-end; flex-wrap:wrap; gap:10px; padding:10px 12px;
+               background:#20262b; border-bottom:1px solid var(--tx-line); }
+.txi-toolbar label { display:flex; flex-direction:column; gap:3px; flex:1; min-width:220px; color:var(--tx-dim); font-size:9px; letter-spacing:.1em; }
+.txi-toolbar input { width:100%; color:var(--tx-text); background:#0f1214; border:1px solid #414b53;
+                     border-radius:3px; padding:6px 8px; outline:none; font:12px Consolas,monospace; }
+.txi-toolbar input:focus { border-color:var(--tx-cyan); box-shadow:0 0 0 1px rgba(110,216,230,.2); }
+.txi-filters { display:flex; gap:4px; flex-wrap:wrap; }
+.txi-filters button,.txi-data-hd button { color:#bac4ca; background:#303840; border:1px solid #48535c;
+                                       border-radius:3px; padding:4px 8px; font:10px Consolas,monospace; }
+.txi-filters button:hover,.txi-data-hd button:hover { color:#fff; background:#3b4650; }
+.txi-filters button.on { color:#071012; background:var(--tx-cyan); border-color:#93eef7; }
+.txi-filters button b { margin-left:3px; }
+.txi-copy-state { min-width:62px; color:var(--tx-green); font-size:10px; text-align:right; }
+
+.txi-summary { display:flex; flex-wrap:wrap; gap:1px; background:#0b0d0f; border-bottom:1px solid var(--tx-line); }
+.txi-summary span { flex:1; min-width:125px; padding:8px 12px; color:var(--tx-dim); background:#151a1e; text-align:center; }
+.txi-summary b { color:var(--tx-green); font-size:14px; margin-right:4px; }
+.txi-summary .warn,.txi-summary .warn b { color:var(--tx-amber); }
+.txi-events { max-height:900px; overflow:auto; padding:9px; background:#0d1012; }
+.txi-state { padding:28px; color:var(--tx-dim); text-align:center; letter-spacing:.08em; }
+.txi-state.error { color:var(--tx-red); }
+.txi-empty-inline { color:var(--tx-dim); padding:8px 10px; border:1px dashed var(--tx-line); }
+
+/* Quarantined transcript. Reads as a held artifact, not an error and not the
+   quiet "no transcript" state: amber, full-perimeter tinted border, tinted
+   surface stepped up off .txi-events. */
+.txi-withheld { margin:9px; padding:14px 16px; background:#241f14; border:1px solid var(--tx-amber);
+                border-radius:4px; color:var(--tx-text); }
+.txi-withheld-hd { margin-bottom:9px; padding-bottom:9px; color:var(--tx-amber); font-weight:700;
+                   font-size:12px; letter-spacing:.14em; border-bottom:1px solid #4d411f; }
+.txi-withheld-hd::before { content:"⛔ "; }
+.txi-withheld-body { margin:0 0 12px; max-width:76ch; color:#cfd8de; }
+.txi-withheld-facts { display:flex; flex-wrap:wrap; gap:1px; margin:0 0 12px; background:#0b0d0f;
+                      border:1px solid #4d411f; }
+.txi-withheld-facts > div { flex:1; min-width:125px; padding:8px 12px; background:#1c1811; text-align:center; }
+.txi-withheld-facts dt { color:var(--tx-dim); font-size:9px; letter-spacing:.1em; }
+.txi-withheld-facts dd { margin:3px 0 0; color:var(--tx-amber); overflow-wrap:anywhere; }
+.txi-withheld .txi-data { border-color:#4d411f; }
+.txi-withheld-note { margin:10px 0 0; color:var(--tx-dim); font-size:10px; }
+
+.txi-titlebar-flag { justify-self:end; padding:2px 7px; color:var(--tx-amber); background:#2c2515;
+                     border:1px solid #6b5a2a; border-radius:3px; font-size:9px; letter-spacing:.1em; }
+
+.txi-event { margin:0 0 7px; background:var(--tx-panel); border:1px solid var(--tx-line); border-radius:4px; overflow:hidden; }
+.txi-event.has-error { border-color:#71433f; }
+.txi-event > summary { display:flex; align-items:center; flex-wrap:wrap; gap:10px; min-height:35px;
+                       padding:7px 10px; color:var(--tx-dim); background:#20262b; cursor:pointer; list-style:none; }
+.txi-event > summary::-webkit-details-marker,.txi-attempt > summary::-webkit-details-marker,.txi-subdetails > summary::-webkit-details-marker { display:none; }
+.txi-event > summary::before { content:"▸"; color:var(--tx-cyan); }
+.txi-event[open] > summary::before { content:"▾"; }
+.txi-event > summary:hover { background:#273039; color:#b9c7cf; }
+.txi-event > summary b { color:var(--tx-red); margin-left:auto; }
+.txi-kind { color:var(--tx-cyan); font-weight:700; letter-spacing:.04em; }
+.txi-generic > summary .txi-kind { color:var(--tx-amber); }
+.txi-call-body { padding:10px; border-top:1px solid #0a0c0d; }
+.txi-section-title { margin:10px 0 6px; color:var(--tx-green); font-size:10px; letter-spacing:.12em; }
+.txi-section-title:first-child { margin-top:0; }
+
+.txi-messages { display:grid; gap:7px; }
+.txi-message { border:1px solid var(--tx-line); border-left:3px solid #66737d; background:#121619; }
+.txi-message.role-system { border-left-color:#9b7cce; }
+.txi-message.role-user { border-left-color:var(--tx-cyan); }
+.txi-message.role-assistant { border-left-color:var(--tx-green); }
+.txi-message.role-tool { border-left-color:var(--tx-amber); }
+.txi-message > header { display:flex; gap:10px; padding:5px 8px; color:var(--tx-dim); background:#1c2226; font-size:9px; }
+.txi-role { color:#eef4f7; font-weight:700; }
+.txi-inline { padding:5px 8px; color:var(--tx-dim); border-top:1px solid #252c31; }
+.txi-inline b { color:var(--tx-amber); }
+
+.txi-data { min-width:0; background:#0f1214; border:1px solid #252c31; }
+.txi-message .txi-data { border-width:1px 0 0; }
+.txi-data-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 7px;
+               color:var(--tx-dim); background:#171c20; font-size:9px; letter-spacing:.06em; }
+.txi-data-hd button { padding:1px 6px; font-size:9px; }
+.txi-data-hd button:disabled { opacity:.4; cursor:default; }
+.txi-data pre { max-height:420px; overflow:auto; margin:0; padding:8px; color:#c9d5db;
+                background:#0d1012; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:2;
+                font:11px/1.48 Consolas,"Courier New",monospace; }
+.txi-images { display:flex; gap:8px; padding:8px; flex-wrap:wrap; background:#0b0d0f; border-top:1px solid #252c31; }
+.txi-images img { display:block; max-width:min(100%,520px); max-height:360px; object-fit:contain;
+                  border:1px solid #44515a; background:#000; }
+
+.txi-subdetails { margin-top:8px; border:1px solid var(--tx-line); background:#121619; }
+.txi-subdetails > summary { padding:6px 8px; color:var(--tx-dim); cursor:pointer; list-style:none; font-size:10px; }
+.txi-subdetails > summary::before { content:"+ "; color:var(--tx-cyan); }
+.txi-subdetails[open] > summary::before { content:"− "; }
+.txi-attempt { margin:0 0 5px; border:1px solid var(--tx-line); background:#121619; }
+.txi-attempt.has-error { border-color:#71433f; }
+.txi-attempt > summary { display:flex; gap:12px; padding:6px 8px; color:var(--tx-dim); cursor:pointer; list-style:none; }
+.txi-attempt > summary::before { content:"▸"; color:var(--tx-amber); }
+.txi-attempt[open] > summary::before { content:"▾"; }
+.txi-attempt > summary span:first-of-type { color:var(--tx-green); }
+.txi-attempt.has-error > summary span:first-of-type { color:var(--tx-red); }
+.txi-attempt-grid { display:grid; gap:6px; padding:7px; border-top:1px solid var(--tx-line); }
+
+@media (max-width:700px) {
+  .txi-titlebar { grid-template-columns:1fr auto; }
+  .txi-titlebar > div:first-child { display:none; }
+  .txi-title { justify-self:start; }
+  .txi-events { max-height:none; }
+  .txi-event > summary { gap:6px 9px; }
+  .txi-toolbar { align-items:stretch; }
+  .txi-copy-state { align-self:center; margin-left:auto; }
+}
+
+/* ---------- decoded transcript blocks (TranscriptBlocks.tsx) ----------
+   Shared structure for the inspector and the CRT run log; each surface sets the
+   --tb-* colours (.txi here, .ng-crt in era-ng.css). Errors are a tinted fill with
+   a full-perimeter border; nothing moves on hover and nothing carries a shadow. */
+.txi { --tb-bg:#0f1214; --tb-hd:#171c20; --tb-line:#252c31; --tb-text:#c9d5db; --tb-dim:var(--tx-dim);
+       --tb-accent:var(--tx-cyan); --tb-err-bg:#241716; --tb-err-line:#71433f; --tb-err-text:#f0c4c0;
+       --tb-err-dim:var(--tx-red); --tb-warn:var(--tx-amber);
+       --tb-pill-bg:#252c31; --tb-pill-line:#48535c; --tb-pill-text:#9aa8b2; }
+.tb { min-width:0; margin:4px 0; background:var(--tb-bg); border:1px solid var(--tb-line); }
+.tb pre { max-height:420px; overflow:auto; margin:0; padding:7px 9px; color:var(--tb-text);
+          white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4; font:11px/1.48 Consolas,"Courier New",monospace; }
+.tb pre code { font:inherit; }
+.tb-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 8px;
+         color:var(--tb-dim); background:var(--tb-hd); font-size:9px; letter-spacing:.06em; text-transform:uppercase; }
+.tb-label { color:var(--tb-dim); font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
+.tb > summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:5px 8px;
+                color:var(--tb-dim); background:var(--tb-hd); cursor:pointer; list-style:none; }
+.tb > summary::-webkit-details-marker { display:none; }
+.tb > summary::before { content:"▸"; color:var(--tb-accent); }
+.tb[open] > summary::before { content:"▾"; }
+.tb-size { color:var(--tb-text); }
+.tb-toggle { color:var(--tb-accent); }
+.tb-toggle::before { content:"- "; color:var(--tb-dim); }
+.tb-hide, .tb[open] .tb-show { display:none; }
+.tb[open] .tb-hide { display:inline; }
+.tb-preview { flex:1 1 100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--tb-dim); }
+.tb[open] .tb-preview { display:none; }
+.tb-cut { padding:3px 8px; color:var(--tb-warn); border-top:1px dashed var(--tb-line); font-size:10px; }
+.tb-copy { padding:1px 6px; color:#bac4ca; background:#303840; border:1px solid #48535c; border-radius:3px; font:9px Consolas,monospace; }
+.tb-copy:hover { color:#fff; background:#3b4650; }
+.tb-error { background:var(--tb-err-bg); border-color:var(--tb-err-line); }
+.tb-error pre { color:var(--tb-err-text); }
+.tb-error > summary, .tb-error .tb-hd { background:var(--tb-err-bg); color:var(--tb-err-dim); }
+.tb-name { font-weight:700; }
+.tb-status { margin-right:8px; padding:0 5px; border:1px solid var(--tb-line); border-radius:3px; font-size:10px; }
+.tb-status-error { color:var(--tb-err-dim); background:var(--tb-err-bg); border-color:var(--tb-err-line); }
+
+/* Privacy placeholders written by the sanitizer: <home> <repo> <runner> <dir> <user> <ip> <host> <email> <secret>. */
+.redacted-pill { display:inline-block; padding:0 5px; margin:0 1px; color:var(--tb-pill-text, #9aa8b2);
+                 background:var(--tb-pill-bg, #252c31); border:1px solid var(--tb-pill-line, #48535c);
+                 border-radius:9px; font-size:.9em; line-height:1.35; white-space:nowrap; cursor:help; }
+
+.txi-pager { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 4px 3px; color:var(--tx-dim); }
+.txi-pager b { color:var(--tx-green); }
+.txi-pager button { color:#bac4ca; background:#303840; border:1px solid #48535c; border-radius:3px;
+                    padding:4px 10px; font:10px Consolas,monospace; cursor:pointer; }
+.txi-pager button:hover { color:#fff; background:#3b4650; }

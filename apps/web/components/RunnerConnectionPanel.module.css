@@ -1,0 +1,80 @@
+.root { position: relative; }
+.statusButton { border: 1px solid #4a4636; padding: 6px 10px; background: #ded7c0; color: #242017; font: 800 10px monospace; cursor: pointer; text-align: left; }
+.statusButton:hover { background: #cec7b0; }
+.statusButton::before { content: "●"; margin-right: 6px; }
+.online::before { color: #2e6b2c; }
+.degraded::before { color: #8a6500; }
+.offline::before, .unauthorized::before { color: #9b251c; }
+.checking::before { color: #666; }
+/* Above the page's action toast: an overlay the operator opened wins over feedback. */
+.panel { position: absolute; z-index: 130; top: calc(100% + 8px); right: 0; width: min(520px, calc(100vw - 24px)); border: 2px solid #242017; background: #eee6cd; color: #242017; max-height: calc(100dvh - 120px); overflow: auto; }
+.heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 12px; background: #242017; color: white; font: 11px monospace; }
+.heading div { display: grid; gap: 2px; }
+.heading small { font-size: 9px; opacity: .72; }
+.heading button { border: 0; background: transparent; color: white; font-size: 21px; line-height: 1; cursor: pointer; }
+.runnerList { list-style: none; margin: 0; padding: 12px 12px 0; display: grid; gap: 6px; }
+.runnerList li { display: flex; align-items: center; gap: 8px; border: 1px solid #8f8875; background: #e4dcc2; padding: 6px 8px; font: 10px monospace; }
+/* Active state is a tinted fill + full border — never a colored left rail. */
+.runnerActive { border-color: #33471a !important; background: #dfe6c6 !important; }
+.runnerMain { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.runnerMain b { font-size: 10px; }
+.runnerMain small { font-size: 9px; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.runnerBadge { border: 1px solid #8f8875; padding: 2px 5px; font: 800 8px monospace; white-space: nowrap; }
+.runnerBadge[data-health="ok"] { border-color: #2e6b2c; background: #d6e6cf; color: #1f4a1e; }
+.runnerBadge[data-health="degraded"] { border-color: #8a6500; background: #f3e3b4; color: #6b4f00; }
+.runnerBadge[data-health="offline"] { border-color: #9b251c; background: #f0d5d2; color: #7a1d16; }
+.runnerActiveTag { font: 800 8px monospace; color: #33471a; white-space: nowrap; }
+.runnerList button { border: 1px solid #242017; background: #d7d0ba; padding: 4px 7px; font: 800 8px monospace; cursor: pointer; white-space: nowrap; }
+.runnerList button:hover { background: #c9c1a8; }
+.runnerList button:disabled { opacity: .45; cursor: not-allowed; }
+.panel form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+.panel label { display: grid; gap: 4px; font: 700 9px monospace; }
+.panel input { min-width: 0; border: 2px inset #eee5c9; background: #fff9e8; padding: 8px; font: 11px monospace; }
+.panel input:disabled { opacity: .6; }
+.clear { grid-column: 1 / -1; display: flex !important; align-items: center; gap: 7px !important; }
+.clear input { width: auto; }
+.actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+.actions button { border: 1px solid #242017; background: #d7d0ba; padding: 6px 10px; font: 800 9px monospace; cursor: pointer; }
+.actions button:last-child { background: #33471a; color: #eef4d9; }
+.actions button:disabled { opacity: .45; cursor: not-allowed; }
+.keysHead { display: grid; gap: 2px; padding: 10px 12px 0; border-top: 2px solid #242017; font: 10px monospace; }
+.keysHead small { font-size: 9px; opacity: .75; }
+.keyForm { border-top: 1px solid #8f8875; grid-template-columns: 72px 1fr auto !important; align-items: end; }
+.keyState { align-self: end; margin-bottom: 8px; border: 1px solid #8f8875; padding: 3px 4px; text-align: center; font: 800 8px monospace; white-space: nowrap; }
+.keyState[data-ready="true"] { border-color: #2e6b2c; background: #d6e6cf; color: #1f4a1e; }
+.keyState[data-ready="false"] { border-color: #9b251c; background: #f0d5d2; color: #7a1d16; }
+.keyActions { display: flex; gap: 8px; }
+.keyActions button { border: 1px solid #242017; background: #d7d0ba; padding: 8px 10px; font: 800 9px monospace; cursor: pointer; white-space: nowrap; }
+.keyActions button:last-child { background: #33471a; color: #eef4d9; }
+.keyActions button:disabled { opacity: .45; cursor: not-allowed; }
+/* Named keys per route: same list shape as the runner list, IN USE = tinted fill + full border. */
+.routeKeys { border-top: 1px solid #8f8875; }
+.keysHead + .routeKeys { border-top: 0; }
+.routeKeys > .keyForm { border-top: 0; }
+.slotList { list-style: none; margin: 0; padding: 0 12px 8px; display: grid; gap: 6px; }
+.slotList li { display: flex; align-items: center; gap: 8px; border: 1px solid #8f8875; background: #e4dcc2; padding: 6px 8px; font: 10px monospace; }
+.slotList button { border: 1px solid #242017; background: #d7d0ba; padding: 4px 7px; font: 800 8px monospace; cursor: pointer; white-space: nowrap; }
+.slotList button:hover { background: #c9c1a8; }
+.slotList button:disabled { opacity: .45; cursor: not-allowed; }
+.allowance { display: flex !important; align-items: center; gap: 4px !important; font: 800 8px monospace !important; }
+.allowance input { width: 64px; padding: 4px 6px !important; font: 10px monospace !important; }
+.addSlot { grid-template-columns: 1fr 1.4fr 90px !important; padding-top: 0 !important; }
+.addSlot .keyActions { grid-column: 1 / -1; justify-content: flex-end; }
+.addSlotToggle { padding: 0 12px 10px; display: flex; justify-content: flex-end; }
+.addSlotToggle button { border: 1px dashed #4a4636; background: transparent; padding: 5px 9px; font: 800 9px monospace; cursor: pointer; }
+.addSlotToggle button:hover { background: #e4dcc2; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 9px 12px; border-top: 1px solid #8f8875; background: #d7d0ba; font: 9px monospace; }
+.message, .warning, .note { margin: 0; padding: 9px 12px; border-top: 1px solid #8f8875; font: 10px/1.4 monospace; }
+.message { background: #fff1df; color: #681313; }
+.warning { background: #f3df9b; color: #493a08; }
+.note { background: #e4dcc2; color: #4a4636; }
+@media (max-width: 620px) {
+  .panel { position: fixed; inset: 8px; top: 8px; width: auto; max-height: calc(100dvh - 16px); overflow: auto; }
+  .panel form { grid-template-columns: 1fr; }
+  .clear, .actions { grid-column: 1; }
+  .keyForm { grid-template-columns: 1fr !important; }
+  .keyState { justify-self: start; margin-bottom: 0; }
+  .addSlot { grid-template-columns: 1fr !important; }
+  .slotList li { flex-wrap: wrap; }
+  .keyActions { justify-content: flex-end; }
+}

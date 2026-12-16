@@ -1,0 +1,1 @@
+{"reason": "secret-scan", "pattern": "openrouter-api-key", "line": 42, "excerpt": "\"authorization\": \"Bearer sk-or-v1-****REDACTED****\""}

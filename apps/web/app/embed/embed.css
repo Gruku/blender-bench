@@ -1,0 +1,70 @@
+/* User intent: make the vote booth behave inside an iframe of any size: no viewport-height sizing (it would feed back
+   into an auto-resized frame), no fixed docks, no horizontal scroll, theme surround, same era chrome as the site. */
+html:has(.embed-root), body:has(.embed-root) { background: #000; }
+html:has(.embed-root[data-theme="light"]), body:has(.embed-root[data-theme="light"]) { background: #dcdae4; }
+body:has(.embed-root) { padding: 0; margin: 0; }
+html:has(.embed-root) { scrollbar-gutter: auto; }
+
+.embed-root { display: flow-root; padding: 6px; }
+.embed-root .bench-wrap { margin: 0; overflow: visible; }
+.embed-root .bench-scroll { min-width: 0; width: 100%; }
+
+.embed-root .bl-title { gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.embed-root .embed-brand { color: #efedf5; font: 900 12px "Arial Black", Arial, sans-serif; letter-spacing: 0.04em; text-decoration: none; }
+.embed-root .embed-brand:hover { text-decoration: underline; }
+.embed-root .embed-open { margin-left: auto; color: #efedf5; font-weight: 400; font-size: 10px; text-decoration: none; flex: none; }
+.embed-root .embed-open:hover { text-decoration: underline; }
+
+/* The chips sidebar (non-compact) stacks under the arena; the whole booth is one column at any width. */
+.embed-root .bench { flex-direction: column; }
+.embed-root .ctrl { width: auto; max-height: none; overflow: visible; align-self: stretch; order: 4; }
+
+/* Viewports are sized from the frame WIDTH (vw inside an iframe), never its height, so auto-resizing cannot loop.
+   The two slots sit side by side from 641 px up (the site stacks them below 1200 px, far too tall for a frame). */
+.embed-root { --emb-h: clamp(200px, 30vw, 460px); }
+.embed-root .run-slot.rs-both .viewer, .embed-root .run-slot.rs-both .rw-body,
+.embed-root .run-slot.rs-compact.rs-both .viewer, .embed-root .run-slot.rs-compact.rs-both .rw-body,
+.embed-root .run-slot.rs-single .viewer, .embed-root .run-slot.rs-single .rw-body,
+.embed-root .run-slot.rs-compact.rs-single .viewer, .embed-root .run-slot.rs-compact.rs-single .rw-body { height: var(--emb-h); }
+.embed-root .run-slot.rs-single .rw-body.rw-fit, .embed-root .run-slot.rs-compact.rs-single .rw-body.rw-fit { height: auto; max-height: var(--emb-h); }
+.embed-root .arena { flex-direction: row; gap: 8px; }
+.embed-root .arena > .candidate-panel > .run-slot, .embed-root .arena > .run-slot { flex: 1 1 0; min-width: 0; }
+@media (max-width: 640px) { .embed-root .arena { flex-direction: column; } .embed-root { --emb-h: clamp(220px, 66vw, 340px); } }
+@media (max-width: 600px) { .embed-root { padding: 4px; } }
+
+/* Vote bar: no docks or shadows, and always after the renders (look, then vote). */
+.embed-root .votebar-top { position: relative; box-shadow: none; inset: auto; z-index: auto; order: 3; }
+.embed-root .bench > .arena-col { padding-bottom: 0; }
+.embed-root .mobile-candidate-toolbar { order: 1; }
+.embed-root .arena { order: 2; }
+
+/* The decision cluster takes the full row; SKIP and the view toggle share the row under it (the site's one-row bar needs 1250 px). */
+@media (min-width: 601px) {
+  .embed-root .votebar .vb-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+  .embed-root .votebar .picks { order: 1; flex: 1 1 100%; flex-wrap: wrap; }
+  .embed-root .votebar .vb-left, .embed-root .votebar .vb-right { order: 2; flex-wrap: wrap; justify-content: center; }
+  .embed-root .votebar .vb-win { min-width: 130px; padding: 8px 16px; font-size: 14px; }
+}
+
+@media (min-width: 601px) and (max-width: 1000px) {
+  .embed-root .votebar .picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .embed-root .votebar .mid { display: contents; }
+  .embed-root .votebar .vb-btn { width: 100%; justify-content: center; }
+  .embed-root .votebar .pa { grid-column: 1; grid-row: 1; }
+  .embed-root .votebar .pb { grid-column: 2; grid-row: 1; }
+  .embed-root .votebar .vb-tie { grid-column: 1; grid-row: 2; }
+  .embed-root .votebar .vb-both-bad { grid-column: 2; grid-row: 2; }
+  .embed-root .votebar .vb-submit { grid-column: 1 / -1; grid-row: 3; }
+}
+
+@media (max-width: 600px) { .embed-root .mobile-candidate-btn b { font-size: 10px; white-space: nowrap; } }
+
+/* Compact: no key hint row (the buttons are labelled), tighter chrome. */
+.embed-root[data-compact="1"] .votebar .vb-hint .hint { display: none; }
+.embed-root[data-compact="1"] .votebar { padding: 4px 6px 5px; }
+
+/* The lightbox is replaced by "open in a new tab" inside an embed, so don't promise zoom. */
+.embed-root .zoomable { cursor: pointer; }
+
+/* Light theme only changes the surround; the era chrome of the booth itself stays as on the site. */
+@media (max-width: 380px) { .embed-root .bl-title .embed-open { display: none; } }

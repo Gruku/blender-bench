@@ -1,0 +1,7 @@
+# Hub config (VPS). Tokens: `bench-runner gen-token`.
+listen = "0.0.0.0:8770"            # inside the container; publish as 127.0.0.1:8770
+operator_token = "<gen-token>"      # paste into Eval Lab RUNNER CONNECTION as the token
+updates_dir = "/data/updates"       # latest.json + bench-runner-<ver>.exe
+
+[runners]                           # runner id = "<token>"
+renderbox = "<gen-token>"

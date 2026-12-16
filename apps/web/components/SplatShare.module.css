@@ -1,0 +1,10 @@
+/* User intent: the "DOWNLOAD HTML" button and its status line, readable on the paper-palette /dev/splats tools, the dark
+   compare tool and the Eval Lab overlay alike. No hover motion, no shadows; state is a tint plus a full border. */
+/* contents: the buttons and the note join the host toolbar's own flex row and wrap with it */
+.wrap { display: contents; }
+.trigger { border: 1px solid #242017; background: #d7d0ba; padding: 4px 8px; font: 800 9px monospace; cursor: pointer; color: #242017; text-decoration: none; }
+.trigger:hover { background: #c9c1a8; }
+.trigger:disabled { opacity: .55; cursor: progress; }
+.note { border: 1px solid #8f8875; background: #e4dcc2; color: #242017; padding: 3px 7px; font: 700 9px monospace; letter-spacing: normal; text-transform: none; max-width: 420px; align-self: center; overflow-wrap: anywhere; }
+.good { border-color: #2e6b2c; background: #d6e6cf; color: #1f4a1e; }
+.bad { border-color: #9b251c; background: #f0d5d2; color: #7a1d16; }

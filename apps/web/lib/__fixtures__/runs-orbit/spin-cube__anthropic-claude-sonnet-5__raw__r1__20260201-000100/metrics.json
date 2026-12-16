@@ -1,0 +1,22 @@
+{
+  "run_id": "spin-cube__anthropic-claude-sonnet-5__raw__r1__20260201-000100",
+  "task": "spin-cube",
+  "model": "anthropic/claude-sonnet-5",
+  "harness": "raw",
+  "mode": "3d",
+  "status": "ok",
+  "done_declared": true,
+  "capture": {
+    "orbit": {
+      "status": "ok",
+      "video": "renders/orbit.webm",
+      "frames_rendered": 60,
+      "frames_expected": 60,
+      "fps": 15,
+      "resolution": 768,
+      "samples": 16,
+      "camera": "model-seeded",
+      "report": "orbit-video.json"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "lights": [
+    {
+      "name": "Key",
+      "type": "AREA",
+      "location": [3.0, -2.0, 4.0],
+      "direction": [-0.5, 0.4, -0.76],
+      "color": [1.0, 0.95, 0.9],
+      "energy": 500.0,
+      "shape": "RECTANGLE",
+      "size": 2.0,
+      "size_y": 1.0
+    }
+  ],
+  "world": { "color": [0.05, 0.05, 0.06], "strength": 1.0, "has_node_setup": false, "env_image": null },
+  "emissive_materials": []
+}

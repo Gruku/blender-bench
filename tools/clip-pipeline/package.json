@@ -1,0 +1,15 @@
+{
+  "name": "blender-bench-clip-pipeline",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Renders the comparison clips described by comparisons/comparisons.yaml by driving the real /sandbox exporter headlessly.",
+  "scripts": {
+    "clips": "node export-clips.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright": "^1.62.0",
+    "yaml": "^2.6.0"
+  }
+}

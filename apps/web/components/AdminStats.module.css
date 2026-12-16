@@ -1,0 +1,21 @@
+.page { max-width: 1100px; margin: 32px auto; padding: 0 20px 48px; }
+.page h1 { margin: 24px 0 8px; }
+.login { display: grid; gap: 12px; max-width: 480px; padding: 24px; border: 1px solid #888; margin-top: 28px; }
+.login input { min-width: 0; padding: 10px; font: inherit; }
+.actions { display: flex; gap: 12px; margin: 24px 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tiles section, .panel { padding: 20px; border: 1px solid #777; background: #ffffff08; }
+.tiles strong { display: block; font-size: 32px; margin-bottom: 8px; }
+.tiles span { font-size: 14px; }
+.panel { margin-top: 20px; min-width: 0; }
+.panel h2 { font-size: 18px; margin: 0 0 16px; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.page table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.page th, .page td { text-align: left; padding: 8px 4px; border-bottom: 1px solid #8885; overflow-wrap: anywhere; }
+.page th:last-child, .page td:last-child { text-align: right; width: 70px; }
+.chart { display: flex; align-items: flex-end; gap: 4px; height: 150px; border-bottom: 1px solid #888; margin: 20px 0; }
+.chart div { flex: 1; background: #e87d26; min-width: 2px; }
+.notes, .notice { line-height: 1.6; margin-top: 24px; }
+.notes { font-size: 13px; }
+@media (max-width: 650px) { .tiles { grid-template-columns: 1fr 1fr; } .columns { grid-template-columns: 1fr; gap: 0; } .page { margin-top: 20px; padding: 0 14px 32px; } }
+

@@ -1,0 +1,3 @@
+# User intent: cargo's build output (install-station.ps1 and in-app station updates build here) is never source;
+# left untracked it made publish-runner.ps1 and the station's Publish card see thousands of "uncommitted runner files".
+/target/

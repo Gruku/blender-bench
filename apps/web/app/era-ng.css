@@ -1,0 +1,108 @@
+/* ============================================================
+   Era B — NeoGeo in-house build (~1995). Ported from the committed
+   era-showcase prototype (.ng-* classes), plus run-log + transcript.
+   ============================================================ */
+.ng { --ng-chrome: #77797c; --ng-hi: #aeb0b3; --ng-lo: #2f3032;
+      --ng-panel: #606265; --ng-crt: #101312; --ng-green: #89c997; --ng-amber: #d8b23c;
+      font: 11px/1.4 Consolas, "Courier New", monospace; color: #0c0c0c; cursor: default; }
+.ng-frame { border: 2px solid; border-color: var(--ng-hi) var(--ng-lo) var(--ng-lo) var(--ng-hi);
+            background: var(--ng-chrome); padding: 2px; position: relative; }
+.ng-title { display: flex; align-items: center; padding: 3px 6px; background: #5a6b76;
+            color: #e6e9ea; font-weight: 700; border: 1px solid;
+            border-color: var(--ng-hi) var(--ng-lo) var(--ng-lo) var(--ng-hi); }
+.ng-title .id { margin-left: auto; font-weight: 400; font-size: 10px; color: #c2cbd0; }
+.ng-stamp { position: absolute; top: 44px; right: 18px; transform: rotate(6deg);
+            border: 2px solid #9c3a30; color: #9c3a30; padding: 2px 8px;
+            font-weight: 700; font-size: 10px; letter-spacing: 0.14em; opacity: 0.85; background: rgba(255, 255, 255, 0.04); }
+.ng-body { display: flex; gap: 2px; padding: 2px 0 0; }
+.ng-side { width: 132px; background: var(--ng-panel); padding: 6px; display: flex; flex-direction: column; gap: 4px;
+           border: 1px solid; border-color: var(--ng-lo) var(--ng-hi) var(--ng-hi) var(--ng-lo); }
+.ng-side .lbl { color: #c8cacc; font-size: 9px; letter-spacing: 0.12em; margin: 4px 0 1px; }
+.ng-btn { padding: 3px 6px; background: var(--ng-chrome); color: #0c0c0c; text-decoration: none;
+          border: 1px solid; border-color: var(--ng-hi) var(--ng-lo) var(--ng-lo) var(--ng-hi);
+          font: 11px Consolas, monospace; }
+.ng-btn.on { background: #4d585f; color: #e6e9ea;
+             border-color: var(--ng-lo) var(--ng-hi) var(--ng-hi) var(--ng-lo); }
+.ng-crt { flex: 1; min-width: 0; background: var(--ng-crt); color: var(--ng-green); padding: 10px 12px;
+          border: 1px solid; border-color: var(--ng-lo) var(--ng-hi) var(--ng-hi) var(--ng-lo);
+          font-variant-numeric: tabular-nums; }
+.ng-crt .hd { color: #5f7f68; border-bottom: 1px solid #2c3a30; padding-bottom: 4px; margin-bottom: 6px; }
+.ng-crt table { width: 100%; border-collapse: collapse; }
+.ng-crt td, .ng-crt th { text-align: left; padding: 2px 8px 2px 0; font-weight: 400; font-size: 11px; white-space: nowrap; }
+.ng-crt th { color: #5f7f68; }
+.ng-crt .r { text-align: right; }
+.ng-crt tr.sel td { color: var(--ng-amber); }
+.ng-crt .cur { display: inline-block; width: 7px; height: 11px; background: var(--ng-green); vertical-align: -1px; }
+.ng-foot { display: flex; gap: 12px; padding: 4px 8px; align-items: center; color: #d4d6d8; font-size: 10px; }
+
+/* ---------- run log: phosphor table with linked rows ---------- */
+.ng-crt a { color: var(--ng-green); text-decoration: none; }
+.ng-crt a:hover { text-decoration: underline; }
+.ng-crt tr.err td { color: var(--ng-amber); }
+.ng-crt tr.err a { color: var(--ng-amber); }
+.ng-foot a { color: #e6e9ea; text-decoration: none; }
+.ng-foot a:hover { color: #fff; text-decoration: underline; }
+
+/* ---------- transcript: scrolling phosphor log ---------- */
+.ng-log { max-height: 360px; overflow-y: auto; }
+.ng-line { display: flex; gap: 10px; padding: 1px 0; }
+.ng-line .t { color: #5f7f68; flex: none; }
+.ng-line .k { color: #5f7f68; flex: none; width: 4ch; }
+.ng-line .m { flex: 1; word-break: break-word; }
+.ng-line.err .m, .ng-line.err .k { color: var(--ng-amber); }
+.ng-line.bright .m { color: #d4ffdf; }
+.ng-line.dim .m { color: #5f7f68; }
+.ng-line.task .m { color: var(--ng-amber); font-weight: 700; }
+.ng-crt .ng-line.task a { color: var(--ng-amber); text-decoration: underline; }
+/* Decoded transcript blocks in the log (structure lives in transcript-inspector.css). Errors use the log's amber. */
+.ng-crt { --tb-bg:rgba(137, 201, 151, 0.04); --tb-hd:rgba(137, 201, 151, 0.07); --tb-line:#2c3a30; --tb-text:#b9dcc3;
+          --tb-dim:#5f7f68; --tb-accent:var(--ng-green); --tb-err-bg:rgba(216, 178, 60, 0.1); --tb-err-line:#7a6524;
+          --tb-err-text:var(--ng-amber); --tb-err-dim:var(--ng-amber); --tb-warn:var(--ng-amber);
+          --tb-pill-bg:#1b2a20; --tb-pill-line:#3a5242; --tb-pill-text:#7fa58b; }
+.ng-crt .tb pre { max-height:320px; font:inherit; }
+.ng-line.fail .m, .ng-line.fail .k { color: var(--ng-amber); }
+/* ---------- system prompt: the control, disclosed ----------
+   Full-perimeter tinted border + tinted fill (no left rail, no shadow); the
+   chips stay visible in every state so the section is scannable at a glance
+   and the ~1200-char prompt body is one click away. */
+.ng-sys { margin: 2px 0 8px; padding: 7px 8px 6px; background: #15201a;
+          border: 1px solid #2c3a30; }
+.ng-sys-hd { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ng-sys-title { color: var(--ng-amber); font-weight: 700; letter-spacing: 0.1em; }
+.ng-sys-sub { color: #5f7f68; font-size: 10px; }
+.ng-sys-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ng-sys-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 1px 6px;
+               border: 1px solid #2c3a30; background: #101613; color: var(--ng-green);
+               font-size: 10px; }
+.ng-sys-chip i { color: #5f7f68; font-style: normal; letter-spacing: 0.1em; }
+.ng-sys-disclosure { margin-top: 6px; }
+.ng-sys-disclosure > summary { color: #5f7f68; cursor: pointer; list-style: none;
+                               display: inline-block; padding: 1px 6px; border: 1px solid #2c3a30;
+                               background: #101613; font-size: 10px; letter-spacing: 0.08em; }
+.ng-sys-disclosure > summary::-webkit-details-marker { display: none; }
+.ng-sys-disclosure > summary::before { content: "▸ "; }
+.ng-sys-disclosure[open] > summary::before { content: "▾ "; }
+.ng-sys-disclosure > summary:hover { color: var(--ng-green); border-color: #3f5347; }
+.ng-sys-len { color: #4a6352; }
+.ng-sys pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word;
+              color: var(--ng-green); max-height: 260px; overflow-y: auto; font: inherit; }
+/* An unavailable prompt states why in place — never an error, never silence. */
+.ng-sys-note { margin: 6px 0 0; color: #5f7f68; font-size: 10px; line-height: 1.5; }
+.ng-sys-note.withheld { color: var(--ng-amber); }
+.ng-sys-note b { letter-spacing: 0.1em; }
+
+@media (max-width: 600px) {
+  .ng-title { flex-wrap: wrap; gap: 3px 8px; }
+  .ng-title .id { flex-basis: 100%; margin-left: 0; overflow-wrap: anywhere; }
+  .ng-stamp { display: none; }
+  .ng-body { flex-direction: column; }
+  .ng-side { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .ng-side .lbl { flex-basis: 100%; }
+  .ng-btn { display: inline-flex; min-height: 38px; align-items: center; }
+  .ng-crt { width: 100%; padding: 8px; overflow-x: auto; }
+  .ng-crt table { min-width: 600px; }
+  .ng-log { min-width: 0; overflow-x: hidden; }
+  .ng-line { gap: 6px; }
+  .ng-line .t { display: none; }
+  .ng-foot { flex-wrap: wrap; gap: 6px 10px; }
+}

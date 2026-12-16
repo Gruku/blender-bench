@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blender-Bench Run Console</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Top bar: product title + live current-run status strip -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1 class="brand-title">Blender-Bench <span class="brand-sub">Run Console</span></h1>
+    </div>
+    <div id="status-strip" class="status-strip" data-state="idle" aria-live="polite">
+      <span id="status-dot" class="status-dot"></span>
+      <span id="status-text" class="status-text mono">Idle</span>
+      <span id="status-timer" class="status-timer mono"></span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Panel 1: Contestants -->
+    <section class="panel" id="panel-contestants">
+      <div class="panel-head">
+        <h2>Contestants</h2>
+      </div>
+      <div class="panel-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Slug</th><th>Model</th><th>Vision</th><th>Reasoning</th><th><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="contestants-body">
+              <tr class="empty-row"><td colspan="5">Loading contestants…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <form id="contestant-form" class="form" autocomplete="off">
+          <h3 class="form-title">Add contestant</h3>
+          <div class="field">
+            <label for="c-slug">Slug</label>
+            <input id="c-slug" name="slug" type="text" placeholder="sonnet-5" required />
+          </div>
+          <div class="field">
+            <label for="c-model">Model <span class="hint">search the OpenRouter catalog or type an id</span></label>
+            <div class="combobox" id="model-combobox">
+              <input id="c-model" name="model" type="text"
+                     placeholder="anthropic/claude-sonnet-5"
+                     autocomplete="off" spellcheck="false"
+                     role="combobox" aria-expanded="false" aria-autocomplete="list"
+                     aria-controls="model-results" required />
+              <div id="model-results" class="combobox-results" role="listbox" aria-label="Model results" hidden></div>
+            </div>
+          </div>
+          <div id="c-model-inspect" class="model-inspect" hidden></div>
+          <div class="field field-inline">
+            <label for="c-vision" class="check-label">
+              <input id="c-vision" name="vision" type="checkbox" />
+              <span>Vision</span>
+            </label>
+            <span id="c-vision-hint" class="hint" hidden>(auto from catalog)</span>
+          </div>
+          <div class="field" id="c-effort-field" hidden>
+            <label for="c-effort">Reasoning effort <span class="hint">from catalog · drives the slug suffix</span></label>
+            <select id="c-effort" name="effort">
+              <option value="none">none</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-reasoning">Reasoning <span class="hint">optional, key:value · advanced override</span></label>
+            <input id="c-reasoning" name="reasoning" type="text" placeholder="effort:high" />
+          </div>
+          <div id="contestant-error" class="inline-error" hidden></div>
+          <button type="submit" class="btn">Add contestant</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Panel 2: Launch -->
+    <section class="panel" id="panel-launch">
+      <div class="panel-head">
+        <h2>Launch</h2>
+      </div>
+      <div class="panel-body">
+        <div class="multiselect" id="ms-tasks">
+          <div class="ms-head">
+            <span class="ms-title">Tasks</span>
+            <label class="ms-toggle"><input type="checkbox" id="tasks-show-retired" /> Show archived / calibration</label>
+            <span class="ms-actions">
+              <button type="button" class="btn-link" data-act="all">Select all</button>
+              <button type="button" class="btn-link" data-act="none">Clear</button>
+            </span>
+          </div>
+          <div class="ms-list" id="tasks-list" role="group" aria-label="Tasks">
+            <p class="empty-state">Loading tasks…</p>
+          </div>
+        </div>
+
+        <div class="multiselect" id="ms-contestants">
+          <div class="ms-head">
+            <span class="ms-title">Contestants</span>
+            <span class="ms-actions">
+              <button type="button" class="btn-link" data-act="all">Select all</button>
+              <button type="button" class="btn-link" data-act="none">Clear</button>
+            </span>
+          </div>
+          <div class="ms-list" id="contestants-select-list" role="group" aria-label="Contestants">
+            <p class="empty-state">Loading contestants…</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="launch-mode">Evaluation mode</label>
+          <select id="launch-mode" name="mode">
+            <option value="full" selected>Full</option>
+            <option value="oneshot">One-shot</option>
+            <option value="3d">3D-only</option>
+          </select>
+        </div>
+
+        <p id="launch-count" class="launch-count mono" aria-live="polite">No tasks selected — pick tasks and contestants to queue runs.</p>
+        <div id="launch-message" class="inline-message" hidden></div>
+        <button id="queue-btn" type="button" class="btn btn-primary" disabled>Queue runs</button>
+      </div>
+    </section>
+
+    <!-- Panel 3: Queue -->
+    <section class="panel panel-wide" id="panel-queue">
+      <div class="panel-head">
+        <h2>Queue</h2>
+        <button id="clear-queue-btn" type="button" class="btn btn-quiet">Clear queue</button>
+      </div>
+      <div class="panel-body">
+        <p id="queue-progress" class="queue-progress mono">No jobs queued yet.</p>
+        <div id="queue-running" class="queue-running" hidden></div>
+        <div class="queue-cols">
+          <div class="queue-col">
+            <div class="detail-section-title">Pending</div>
+            <div id="queue-pending" class="queue-jobs">
+              <p class="empty-state">Nothing pending.</p>
+            </div>
+          </div>
+          <div class="queue-col">
+            <div class="detail-section-title">Recently done</div>
+            <div id="queue-done" class="queue-jobs">
+              <p class="empty-state">No finished jobs yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 4: Runs -->
+    <section class="panel panel-wide" id="panel-runs">
+      <div class="panel-head">
+        <h2>Runs</h2>
+      </div>
+      <div class="panel-body">
+        <div id="runs-list" class="runs-list">
+          <p class="empty-state">Loading runs…</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Run detail overlay -->
+  <div id="detail-overlay" class="overlay" hidden>
+    <div class="detail-card" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="detail-head">
+        <h2 id="detail-title" class="mono">Run detail</h2>
+        <button id="detail-close" type="button" class="btn btn-quiet" aria-label="Close">Close</button>
+      </div>
+      <div id="detail-body" class="detail-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

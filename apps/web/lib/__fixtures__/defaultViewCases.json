@@ -1,0 +1,14 @@
+[
+  { "capture": "stills", "category": "modeling", "declared": null, "expect": "3d" },
+  { "capture": "stills", "category": "scene", "declared": null, "expect": "3d" },
+  { "capture": "stills", "category": "materials", "declared": null, "expect": "2d" },
+  { "capture": "stills", "category": "npr", "declared": null, "expect": "2d" },
+  { "capture": "video", "category": "character", "declared": null, "expect": "2d" },
+  { "capture": "geonodes", "category": "geonodes", "declared": null, "expect": "2d" },
+  { "capture": "stills", "category": "unknown-new", "declared": null, "expect": "3d" },
+  { "capture": "stills", "category": "scene", "declared": "2d", "expect": "2d" },
+  { "capture": "video", "category": "animation", "declared": "3d", "expect": "3d" },
+  { "capture": "", "category": "geonodes", "declared": null, "expect": "2d" },
+  { "capture": "", "category": "animation", "declared": null, "expect": "2d" },
+  { "capture": "", "category": "modeling", "declared": null, "expect": "3d" }
+]

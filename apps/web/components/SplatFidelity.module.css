@@ -1,0 +1,41 @@
+/* User intent: the "Increase fidelity" dialog — the same paper palette as the /dev/splats tools, readable over any host
+   page (dark compare tool, Eval Lab overlay). No hover motion, no shadows, selection = tint + full border. */
+.trigger { border: 1px solid #242017; background: #d7d0ba; padding: 4px 8px; font: 800 9px monospace; cursor: pointer; color: #242017; }
+.trigger:hover { background: #c9c1a8; }
+.backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(21, 18, 13, .55); display: grid; place-items: start center; padding: 6vh 12px; overflow: auto; }
+.dialog { width: min(760px, 100%); border: 2px solid #242017; background: #eee6cd; color: #242017; font: 11px monospace; text-align: left; letter-spacing: normal; text-transform: none; }
+.head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 10px; background: #242017; color: #fff; }
+.head b { font-size: 12px; letter-spacing: .06em; }
+.head small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75; }
+.head .btn { background: #3a352a; color: #fff; border-color: #6b6652; }
+.head .btn:hover { background: #4a4436; }
+.body { display: grid; gap: 10px; padding: 12px; }
+.row, .now { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.now { border: 1px solid #8f8875; background: #e4dcc2; padding: 6px 8px; }
+.label { font: 800 9px monospace; opacity: .65; min-width: 74px; }
+.levers { display: grid; gap: 8px; }
+.lever { display: grid; grid-template-columns: 82px minmax(0, 1fr) 230px; gap: 8px; align-items: center; border: 1px solid #c2b99d; background: #e9e1c8; padding: 6px 8px; }
+.choices { display: flex; flex-wrap: wrap; gap: 4px; }
+.btn { border: 1px solid #242017; background: #d7d0ba; padding: 4px 8px; font: 800 9px monospace; cursor: pointer; color: #242017; }
+.btn:hover { background: #c9c1a8; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.on, .on:hover { background: #c5d99a; border-color: #33471a; outline: 1px solid #33471a; outline-offset: -2px; }
+.primary { background: #e0a060; border-color: #5a3610; font-size: 10px; padding: 6px 12px; }
+.primary:hover { background: #d18f4c; }
+.anchors { display: grid; gap: 4px; border: 1px solid #c2b99d; background: #e9e1c8; padding: 6px 8px; }
+.anchorList { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.anchorList li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.anchorList small { opacity: .65; }
+.costOk { color: #1f4a1e; }
+.costWarn { color: #7a1d16; font-weight: 800; }
+.est, .estWarn { display: grid; gap: 4px; border: 1px solid #2e6b2c; background: #d6e6cf; padding: 8px; }
+.estWarn { border-color: #8a6500; background: #f3e3b4; }
+.notice { border: 1px solid #8a6500; background: #f3e3b4; padding: 6px 8px; }
+.bad { border: 1px solid #9b251c; background: #f0d5d2; color: #7a1d16; padding: 6px 8px; overflow-wrap: anywhere; }
+.good { border: 1px solid #2e6b2c; background: #d6e6cf; color: #1f4a1e; padding: 6px 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.muted { opacity: .65; }
+@media (max-width: 620px) {
+  .lever { grid-template-columns: 1fr; }
+  .backdrop { padding: 8px; }
+}

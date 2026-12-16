@@ -1,0 +1,35 @@
+{
+  "run_id": "demo-scene__anthropic-claude-sonnet-5__raw__r1__20260101-000000",
+  "task": "demo-scene",
+  "model": "anthropic/claude-sonnet-5",
+  "harness": "raw",
+  "status": "ok",
+  "done_declared": true,
+  "tool_calls": 10,
+  "turns": 11,
+  "tokens_in": 5000,
+  "tokens_out": 900,
+  "cost_usd": 0.2,
+  "duration_s": 100,
+  "errors": [],
+  "vision_used": true,
+  "images_delivered": 2,
+  "asset_providers": [],
+  "capture": {},
+  "system_prompt_id": "blender-bench",
+  "system_prompt_version": "v6",
+  "harness_prompt_version": "raw-v1",
+  "category_system_prompt_id": "animation",
+  "category_system_prompt_version": "v2",
+  "prompt_version": "v1",
+  "prompt_blocks": [
+    {
+      "id": "build-request-open",
+      "version": "v2"
+    },
+    {
+      "id": "build-request-close",
+      "version": "v2"
+    }
+  ]
+}

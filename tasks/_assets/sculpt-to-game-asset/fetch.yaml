@@ -1,0 +1,16 @@
+# User intent: the high-res scan behind sculpt-to-game-asset is ~720 MB, so it is
+# fetched from its public CC0 source at setup (bench fetch-assets), never committed.
+source_page: https://www.freersackler.si.edu/object/F1916.345/
+license:
+  name: CC0 1.0 (Smithsonian Open Access)
+  # The object's 3D scene record (EDAN entry) marks metadata_usage.access and both
+  # online media usage.access as "CC0" (checked 2026-11-11).
+  evidence_url: https://3d-api.si.edu/content/document/3d_package:0dc68216-3651-44c7-99cf-18e5d4d1eb9f/scene.svx.json
+  credit: "Kneeling winged monster, F1916.345, Freer Gallery of Art and Arthur M. Sackler Gallery, Smithsonian Institution (3D digitization)"
+sources:
+  - name: kneeling-winged-monster-full_resolution-obj.zip
+    url: https://3d-api.si.edu/content/document/3d_package:0dc68216-3651-44c7-99cf-18e5d4d1eb9f/resources/kneeling-winged-monster-full_resolution-obj.zip
+    sha256: "cec0c183eeb7eddf23600eaa6f64c976dcacddc429af795d75fcf095ec9ee604"
+    extract: true
+prep_script: prep.py
+outputs: [scene.blend]

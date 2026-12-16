@@ -1,0 +1,32 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - run: '"C:\Program Files\Git\bin" >> $env:GITHUB_PATH'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: uv run --locked python -m blenderbench.mcp_assets
+        working-directory: harness
+      - run: uv run --locked pytest -q
+        working-directory: harness
+      - run: uv run --locked pytest -q
+        working-directory: apps/console
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm test
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web

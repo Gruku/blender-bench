@@ -1,0 +1,18 @@
+{
+  "name": "blender-bench-glb-optimize",
+  "private": true,
+  "version": "1.0.0",
+  "toolVersion": "glb-optimize/1",
+  "type": "module",
+  "description": "Web-optimized GLB companions (meshopt + WebP + proxy) for run scenes.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "4.2.0",
+    "@gltf-transform/extensions": "4.2.0",
+    "@gltf-transform/functions": "4.2.0",
+    "meshoptimizer": "0.23.0",
+    "sharp": "0.33.5"
+  }
+}

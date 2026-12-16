@@ -1,0 +1,106 @@
+/* ============================================================
+   Era E — Blender 2.4x (2004–2009). Ported from the committed
+   era-showcase prototype (.b4-* classes), plus gallery card/grid.
+   ============================================================ */
+.b4 { --b4-chrome: #b4b4bc; --b4-hi: #e4e4ec; --b4-lo: #6c6c74;
+      --b4-vp: #8b8b93; --b4-grid: #7e7e86; --b4-sel: #ee7d1f; --b4-panel: #c0c0c8;
+      font: 11px/1.4 Tahoma, Verdana, sans-serif; color: #1c1c22; cursor: default; }
+.b4-app { background: #9e9ea6; border: 1px solid #5f5f67; }
+.b4-hdr { display: flex; align-items: center; gap: 12px; padding: 4px 10px;
+          background: linear-gradient(#d0d0d8, #aeaeb6); border-bottom: 1px solid #74747c; }
+.b4-hdr .menu { display: flex; gap: 12px; }
+.b4-drop { background: linear-gradient(#dcdce4, #b8b8c0); border: 1px solid #74747c;
+           border-radius: 9px; padding: 2px 12px; white-space: nowrap; color: #1c1c22; }
+.b4-hdr .right { margin-left: auto; font-size: 10px; color: #3a3a42; white-space: nowrap; }
+.b4-vp { background: var(--b4-vp); padding: 10px 12px 14px; color: #26262c;
+         background-image: linear-gradient(var(--b4-grid) 1px, transparent 1px),
+                           linear-gradient(90deg, var(--b4-grid) 1px, transparent 1px);
+         background-size: 28px 28px; }
+.b4-vp table { border-collapse: collapse; width: 100%; font: 11px Tahoma, sans-serif; font-variant-numeric: tabular-nums; }
+.b4-vp th { text-align: left; font-weight: 700; color: #3e3e46; padding: 2px 10px 4px 4px;
+            border-bottom: 1px solid #6f6f77; font-size: 10px; }
+.b4-vp td { padding: 3px 10px 3px 4px; border-bottom: 1px solid #7c7c84; }
+.b4-vp tr.sel td { color: var(--b4-sel); font-weight: 700; }
+.b4-vp .r { text-align: right; }
+.b4-bw { background: #a4a4ac; padding: 8px; display: flex; gap: 10px; align-items: stretch;
+         border-top: 1px solid var(--b4-hi); flex-wrap: wrap; }
+.b4-panel { background: var(--b4-panel); border: 1px solid #82828a; border-radius: 8px;
+            padding: 8px 10px 10px; flex: 1; min-width: 220px; }
+.b4-panel .ph { font-weight: 700; font-size: 10px; color: #3a3a42; margin-bottom: 7px; }
+.b4-row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.b4-btn { display: inline-block; padding: 2px 10px 3px; background: linear-gradient(#d6d6de, #ababb3);
+          border: 1px solid #6f6f77; border-radius: 9px; white-space: nowrap;
+          color: #1c1c22; text-decoration: none; }
+.b4-btn.on { background: linear-gradient(#8fa898, #a3bcac); border-color: #5c5c64; }
+.b4-num { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 3px;
+          background: linear-gradient(#9a9aa2, #b2b2ba); border: 1px solid #6f6f77;
+          border-radius: 9px; white-space: nowrap; }
+.b4-num .arr { font-size: 8px; color: #3a3a42; }
+
+/* ---------- gallery: File Browser thumbnails as 2.4x cards ---------- */
+.gal-crumb { font: 10px Consolas, monospace; color: #3a3a42; padding: 6px 10px;
+             background: #a4a4ac; border-bottom: 1px solid #74747c; }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px; padding: 10px; background: #9e9ea6; }
+.gal-card { display: block; background: var(--b4-panel); border: 1px solid #82828a;
+            border-radius: 8px; padding: 8px; color: #1c1c22; text-decoration: none; }
+.gal-card:focus-visible { outline: 2px solid var(--b4-sel); outline-offset: 1px; }
+.gal-thumb { position: relative; height: 160px; overflow: hidden; background: #000;
+             border: 1px solid #6c6c74; border-radius: 4px; }
+.cam-tag { position: absolute; top: 4px; right: 4px; padding: 1px 5px; font: 9px Consolas, monospace;
+           background: rgba(0, 0, 0, 0.65); color: #cfd0d2; border: 1px solid #55575c; }
+.gal-cardlink { display: block; text-decoration: none; color: inherit; }
+.gal-actions { margin-top: 6px; }
+.gal-tray .gal-tray-item { font: 11px Consolas, monospace; display: inline-flex; align-items: center; gap: 6px; }
+.gal-tray .gal-tray-item.off { opacity: 0.55; }
+.gal-tray .gal-tray-warn { color: #7f2d00; font-weight: 700; }
+.gal-file { font: 10px Consolas, monospace; color: #3a3a42; margin: 7px 0 5px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gal-meta { display: flex; align-items: center; gap: 6px; }
+.gal-meta .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.b4-pill { background: linear-gradient(#dcdce4, #b8b8c0); border: 1px solid #74747c;
+           border-radius: 9px; padding: 1px 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.b4-pill.sel { background: linear-gradient(#f0a860, #e8801f); border-color: #b5610f; color: #241200; font-weight: 700; }
+/* Scene filter dropdown — replaces the pill row; light to match the b4 panel. */
+.gal-select { font: 12px Consolas, monospace; padding: 3px 8px; color: #26262c;
+              background: #d8d8de; border: 1px solid;
+              border-color: #6c6c74 #e4e4ec #e4e4ec #6c6c74; min-width: 240px; max-width: 100%; }
+
+@media (max-width: 600px) {
+  .b4-hdr { flex-wrap: wrap; gap: 6px; padding: 6px; }
+  .b4-hdr .menu { gap: 7px; }
+  .b4-hdr .right { flex-basis: 100%; margin-left: 0; white-space: normal; overflow-wrap: anywhere; }
+  .b4-drop { padding-inline: 9px; }
+  .b4-bw { padding: 6px; gap: 6px; }
+  .b4-panel { min-width: 0; width: 100%; padding: 8px; }
+  .b4-btn { min-height: 38px; padding-inline: 11px; }
+  .gal-select { min-height: 38px; width: 100%; }
+  .gal-grid { grid-template-columns: minmax(0, 1fr); padding: 6px; gap: 8px; }
+  .gal-thumb { height: clamp(170px, 54vw, 230px); }
+  .gal-meta { flex-wrap: wrap; }
+}
+
+/* ---------- run archive (web-launch-048) ----------
+   Retired runs: a collapsed disclosure at the foot of the CRT run log, and a
+   reason banner on an archived run's detail page. Amber reads as "retired"
+   against the log's green. Design: full-perimeter tinted border, no colored
+   left rail, no hover motion, no box-shadow. */
+.ng-crt .archive-group { margin-top: 14px; padding: 6px 9px 8px;
+  background: rgba(216, 178, 60, 0.06); border: 1px solid #4a3f1e; border-radius: 3px; }
+.ng-crt .archive-group > summary { cursor: pointer; color: var(--ng-amber);
+  font-size: 11px; list-style: none; }
+.ng-crt .archive-group > summary::-webkit-details-marker { display: none; }
+.ng-crt .archive-group > summary::before { content: "\25B8  "; }
+.ng-crt .archive-group[open] > summary::before { content: "\25BE  "; }
+.ng-crt .archive-group .dim { color: #5f7f68; }
+.ng-crt .archive-group table { margin-top: 7px; }
+
+.archive-badge { display: inline-block; padding: 0 5px; font: 700 10px/1.5 Consolas, monospace;
+  letter-spacing: 0.05em; color: #7a5b12; background: rgba(216, 178, 60, 0.18);
+  border: 1px solid #b98f1e; border-radius: 3px; }
+.ng-crt .archive-badge { color: var(--ng-amber); background: rgba(216, 178, 60, 0.12);
+  border-color: #4a3f1e; }
+
+.archive-banner { display: flex; align-items: center; gap: 10px; padding: 9px 13px;
+  font-size: 13px; color: #3a2f10; background: rgba(216, 178, 60, 0.14);
+  border: 1px solid #c49b2a; border-radius: 4px; }

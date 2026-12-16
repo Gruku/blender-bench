@@ -1,0 +1,85 @@
+{
+  "_intent": "User intent: single pin manifest for every tool a runner needs, so all runners behave the same and jobs land only where their tools exist. Read by setup-and-start-runner.ps1 and console/capabilities.py.",
+  "schema": 1,
+  "tools": {
+    "blender": {
+      "version": "5.3",
+      "match": "minor",
+      "optional": false,
+      "source": "winget: BlenderFoundation.Blender 5.3.0 (installed by setup-and-start-runner.ps1; detect only here)",
+      "sha256": null,
+      "install_path": null,
+      "install": "winget",
+      "detect": {"kind": "blender-exe"},
+      "fix": "run setup-and-start-runner.ps1 (installs Blender 5.3 via WinGet)"
+    },
+    "node": {
+      "version": "22.14.0",
+      "match": "major",
+      "optional": false,
+      "source": "https://nodejs.org/dist/v22.14.0/node-v22.14.0-win-x64.zip",
+      "sha256": "55b639295920b219bb2acbcfa00f90393a2789095b7323f79475c9f34795f217",
+      "install_path": ".runner/tools/node",
+      "install": "zip",
+      "zip_inner_dir": "node-v22.14.0-win-x64",
+      "detect": {"kind": "exe-version", "exe": ".runner/tools/node/node.exe", "path_fallback": "node", "args": ["--version"], "regex": "v?(\\d+\\.\\d+\\.\\d+)"},
+      "fix": "run setup-and-start-runner.ps1 (installs portable Node v22.14.0)"
+    },
+    "glb-optimize": {
+      "version": "lockfile",
+      "match": "exact",
+      "optional": false,
+      "source": "npm ci in tools/glb-optimize (package-lock.json)",
+      "sha256": null,
+      "install_path": "tools/glb-optimize/node_modules",
+      "install": "npm-ci",
+      "requires": ["node"],
+      "detect": {"kind": "npm-lock", "dir": "tools/glb-optimize"},
+      "fix": "run `npm ci` in tools/glb-optimize (setup-and-start-runner.ps1 does it)"
+    },
+    "brush": {
+      "version": "0.3",
+      "match": "minor",
+      "optional": true,
+      "source": "https://github.com/ArthurBrussee/brush/releases/download/v0.3.0/brush-app-x86_64-pc-windows-msvc.zip",
+      "sha256": "b68e3e9cf052d51bf3ee30776fa5a364de7f2ba13b58443128ff797bb7bcfcd6",
+      "install_path": ".runner/tools/brush",
+      "install": "zip",
+      "zip_inner_dir": "",
+      "detect": {"kind": "exe-version", "exe": ".runner/tools/brush/brush_app.exe", "args": ["--version"], "regex": "(\\d+\\.\\d+(?:\\.\\d+)?)"},
+      "fix": "run setup-and-start-runner.ps1 (downloads Brush v0.3.0 to .runner/tools/brush, sha256-checked)"
+    },
+    "splat-transform": {
+      "version": "3.12.0",
+      "match": "exact",
+      "optional": true,
+      "source": "npm ci of tools/splat-transform/package-lock.json (@playcanvas/splat-transform@3.12.0) into .runner/tools/splat-transform",
+      "sha256": null,
+      "install_path": ".runner/tools/splat-transform",
+      "install": "npm-ci",
+      "lock_dir": "tools/splat-transform",
+      "requires": ["node"],
+      "detect": {"kind": "npm-package", "dir": ".runner/tools/splat-transform", "package": "@playcanvas/splat-transform"},
+      "fix": "run setup-and-start-runner.ps1 (npm ci of tools/splat-transform into .runner/tools/splat-transform)"
+    },
+    "ftgs": {
+      "version": "0.1",
+      "match": "minor",
+      "optional": true,
+      "on_demand": true,
+      "source": "Two parts. (1) One-time, by a person, elevated, on the runner: install-ftgs-prereqs.ps1 installs the CUDA toolkit 12.8 (toolkit components only, never the display driver) and the MSVC C++ build tools through winget; bench-runner starts unelevated, so it cannot. (2) On demand, no administrator: the first splat-4d-probe job (or install-runner-tools.ps1 -Ftgs) runs install-ftgs.ps1: a uv venv (Python 3.12) under .runner/tools/ftgs with CUDA 12.8 PyTorch (download.pytorch.org/whl/cu128) + openftgs 0.1.x (Apache-2.0, PyPI; pulls gsplat) and a gsplat CUDA compile check. Never installed by default",
+      "sha256": null,
+      "install_path": ".runner/tools/ftgs",
+      "install": "ftgs-venv",
+      "detect": {"kind": "ftgs-venv"},
+      "python": "3.12",
+      "torch_index": "https://download.pytorch.org/whl/cu128",
+      "openftgs_spec": "openftgs==0.1.0",
+      "cuda": {"winget_id": "Nvidia.CUDA", "version": "12.8", "min": "12.8", "components": ["cuda_profiler_api","cudart","nvcc","nvrtc","nvrtc_dev","nvjitlink","nvfatbin","nvtx","thrust","cublas","cublas_dev","cufft","cufft_dev","curand","curand_dev","cusolver","cusolver_dev","cusparse","cusparse_dev","cupti"]},
+      "msvc": {"winget_id": "Microsoft.VisualStudio.2022.BuildTools", "workload": "Microsoft.VisualStudio.Workload.VCTools"},
+      "install_estimate": {"download_gb": "4-5", "disk_gb": 10, "minutes": "15-45", "installs": "CUDA PyTorch, openftgs + gsplat, and a gsplat CUDA compile check"},
+      "prereqs_estimate": {"download_gb": "6-10", "disk_gb": 12, "minutes": "25-50", "installs": "CUDA toolkit 12.8 (toolkit only) and the MSVC C++ build tools, once, as administrator"},
+      "fix": "queue a splat-4d-probe job (it installs the ftgs venv on its first run; the CUDA toolkit and MSVC build tools need install-ftgs-prereqs.ps1 once, from an elevated PowerShell on the runner)"
+    }
+  }
+}

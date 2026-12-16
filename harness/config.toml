@@ -1,0 +1,76 @@
+blender_exe = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+runs_root = "../runs"
+tasks_root = "../tasks"
+mcp_command = ["@blender-lab"]
+# Backstop for a wedged Blender (kills it, run ends "hang"). Keep it above
+# blender-mcp's fixed 300 s socket timeout, which fires first and lets a
+# slow-but-healthy call continue in Blender (runners/raw.py MCP_TIMEOUT_NOTICE).
+tool_call_timeout_s = 360
+launch_timeout_s = 90
+
+[capture]
+engine = "CYCLES"
+resolution = 1536
+samples = 64
+device = "GPU"
+compute_backend = "AUTO"
+turntable_frames = 4
+# Animation playback (animation.webm): widescreen preview quality, denoised.
+video_width = 1024
+video_height = 576
+video_samples = 32
+video_frame_timeout_s = 15
+orbit_enabled = false
+orbit_frames = 60
+orbit_fps = 15
+orbit_resolution = 768
+orbit_samples = 16
+orbit_margin = 1.20
+orbit_timeout_s = 600
+
+# Default splat settings: the ONE place (SplatSettings in config.py is only the fallback when this
+# section is absent). Used by every splat job, including the one auto-chained after an ok scene-task eval;
+# a job's own params override. User ruling 2026-11-29: 400 views x 40k steps is the default for every run;
+# selected scenes get upgraded separately to 600 x 60k (the user's by-eye winner: first in 26 of 41 night-market
+# positions) by adding views and training on, not by a full re-render and retrain.
+[splat]
+planner = "coverage"      # coverage | importance
+views = 400
+steps = 40000
+resolution = 1024
+samples = 32
+hero_budget = 0.4         # coverage planner only
+# Turnaround ring (coverage planner): when the hero looks at a compact subject standing apart in the open (corgi, rover,
+# robotic arm), ring_share of the views circle it at several distances and heights, filling the thinnest sides first,
+# so the back looks as good as the front. Taken from the coverage share; hero_budget stays. Streets, interiors,
+# landscapes and dioramas are left alone. Not in the views signature: finished splats stay valid (re-plan = force).
+turnaround_ring = true
+ring_share = 0.3
+growth_grad_threshold = 0.00003
+growth_select_fraction = 0.15
+growth_stop_iter = 20000
+# In-place upgrade of a finished splat (job splat-upgrade): add views and continue training to these
+# (ruling 2026-11-29: 400 x 40k for every run, 600 x 60k for chosen scenes without a full re-render/retrain).
+upgrade_views = 600
+upgrade_steps = 60000
+upgrade_growth_steps = 5000  # splats may grow again for this many steps after the finished model's last step
+# Of the views an upgrade adds, this share goes where the finished splat is weakest (error-driven planner; the
+# coverage planner fills the rest); scored on at most upgrade_error_probes low-res Cycles probes within
+# upgrade_error_probe_minutes (0 probes = cheap CPU signals only; frac 0 = coverage only, as before).
+upgrade_error_frac = 0.5
+upgrade_error_probes = 48
+upgrade_error_probe_minutes = 6
+# Operator-marked weak views ("Mark weak view" in the splat viewer, sent with Increase fidelity): each is a focus region (the
+# surface its camera sees) covered by the same coverage planner as the main cameras (proximity, reach, visibility, spacing,
+# several directions and scales); together upgrade_anchor_frac of the added views (the one direct feedback signal there is,
+# so most of them), at most upgrade_anchor_views per anchor, planned before the error-driven and coverage shares. The marked
+# pose itself is rendered and held out for a before/after PSNR. Without anchors: no effect.
+upgrade_anchor_frac = 0.65
+upgrade_anchor_views = 100
+# Kept training renders (for upgrades / retraining), over the total of all kept sets on a runner's work disk and
+# each set's last use (an upgrade or retrain that reuses a set renews it): up to the soft limit nothing expires;
+# above it, sets unused for keep_renders_soft_hours go, least recently used first, until back at the soft limit;
+# the hard limit is never exceeded (least recently used sets go whatever their age).
+keep_renders_soft_gb = 30
+keep_renders_hard_gb = 60
+keep_renders_soft_hours = 72

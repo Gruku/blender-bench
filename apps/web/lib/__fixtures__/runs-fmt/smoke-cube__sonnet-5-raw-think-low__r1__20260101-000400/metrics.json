@@ -1,0 +1,12 @@
+{
+  "run_id": "smoke-cube__sonnet-5-raw-think-low__r1__20260101-000400",
+  "task": "smoke-cube",
+  "slug": "sonnet-5/raw/think-low",
+  "model": "anthropic/claude-sonnet-5",
+  "harness": "raw",
+  "reasoning": { "effort": "low" },
+  "status": "model_error",
+  "done_declared": false,
+  "tool_calls": 3,
+  "cost_usd": 0.02
+}
