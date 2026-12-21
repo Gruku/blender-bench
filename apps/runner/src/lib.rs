@@ -5,6 +5,7 @@ pub mod env_path;
 #[cfg(windows)]
 pub mod gui;
 pub mod hub;
+pub mod instance;
 pub mod progress;
 pub mod proto;
 pub mod station;

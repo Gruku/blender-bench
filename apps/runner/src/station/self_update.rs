@@ -419,7 +419,7 @@ pub fn relaunch_args(args: impl IntoIterator<Item = String>) -> Vec<String> {
 }
 
 /// Hands the station over: starts the guard (from the old exe, now at `<exe>.old`) and then the new station, which
-/// waits for this process to release the single-instance port. The caller exits right after, without stopping the
+/// waits for this process to release the single-instance pipe. The caller exits right after, without stopping the
 /// console or the site.
 pub fn hand_over(exe: &Path, state_dir: &Path, args: &[String]) -> anyhow::Result<()> {
     let old = exe.with_extension("old");
@@ -490,8 +490,7 @@ pub fn guard_action(elapsed: Duration, confirmed: bool, station_up: bool) -> Gua
 }
 
 fn station_up() -> bool {
-    use std::net::{Ipv4Addr, SocketAddr, TcpStream};
-    TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, super::instance_port())), Duration::from_millis(400)).is_ok()
+    crate::instance::is_up(&crate::instance::station_name())
 }
 
 /// `bench-runner station-guard`: watches a station that was just updated, and puts the previous exe back (and starts it)
@@ -506,7 +505,7 @@ pub fn run_guard(exe: &Path, old: &Path, ok: &Path, state_dir: &Path, args: &[St
             GuardAction::RollBack => {
                 let new_version = exe.parent().and_then(read_build_info).map(|i| i.version).unwrap_or_else(|| "the new version".into());
                 let note = match undo_install(exe) {
-                    Ok(true) => format!("The update to bench-runner {new_version} did not start (nothing answered on the station port after {} s). The previous exe was put back and started; the failed one is {}.", started.elapsed().as_secs(), exe.with_extension("bad").display()),
+                    Ok(true) => format!("The update to bench-runner {new_version} did not start (no station answered after {} s). The previous exe was put back and started; the failed one is {}.", started.elapsed().as_secs(), exe.with_extension("bad").display()),
                     Ok(false) => format!("The update to bench-runner {new_version} did not start, and there was no previous exe at {} to put back.", old.display()),
                     Err(e) => format!("The update to bench-runner {new_version} did not start, and putting the previous exe back failed: {e:#}"),
                 };

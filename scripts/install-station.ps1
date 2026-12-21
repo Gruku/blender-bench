@@ -28,18 +28,13 @@ $destExe = Join-Path $DestDir "bench-runner.exe"
 if ($BuildOnly -and -not $OutDir) { throw "-BuildOnly needs -OutDir <folder to leave bench-runner.exe in>" }
 
 # Is a station running that this install would sit under? Only the default install dir is checked against the real
-# instance port: a scratch -DestDir must not find (and update) the live station. The env var is the test seam that
+# instance pipe: a scratch -DestDir must not find (and update) the live station. The env var is the test seam that
 # points both at a scratch station.
 $stationUp = $false
-if (-not $BuildOnly -and (Test-Path -LiteralPath $destExe) -and ($env:BENCH_STATION_INSTANCE_PORT -or -not $PSBoundParameters.ContainsKey("DestDir"))) {
-    $port = 47661
-    if ($env:BENCH_STATION_INSTANCE_PORT) { $port = [int]$env:BENCH_STATION_INSTANCE_PORT }
-    try {
-        $client = New-Object System.Net.Sockets.TcpClient
-        $pending = $client.BeginConnect("127.0.0.1", $port, $null, $null)
-        $stationUp = $pending.AsyncWaitHandle.WaitOne(500) -and $client.Connected
-        $client.Close()
-    } catch { $stationUp = $false }
+if (-not $BuildOnly -and (Test-Path -LiteralPath $destExe) -and ($env:BENCH_STATION_INSTANCE -or -not $PSBoundParameters.ContainsKey("DestDir"))) {
+    $instance = "blender-bench-station"
+    if ($env:BENCH_STATION_INSTANCE) { $instance = $env:BENCH_STATION_INSTANCE }
+    $stationUp = [System.IO.Directory]::GetFiles("\\.\pipe\") -contains "\\.\pipe\$instance"
 }
 
 # A running station does its own update (it keeps the console and the site up and hands them to the new process),

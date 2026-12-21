@@ -7,8 +7,9 @@ pub mod draw;
 pub mod fixtures;
 pub mod view;
 
-use crate::gui::{autostart_enabled, claim_single_instance, dev_window_pos, guard_window, keep_headless, HEADLESS_POLL, RELAUNCH_RETRY};
-use crate::station::{self, listen_instance, Station, StationConfig};
+use crate::gui::{autostart_enabled, claim_or_show, dev_window_pos, guard_window, keep_headless, HEADLESS_POLL, RELAUNCH_RETRY};
+use crate::instance::{self, Instance};
+use crate::station::{self, Station, StationConfig};
 use crate::ui::apply_theme;
 use crate::update;
 use actions::{apply, ApplyCtx, UiState};
@@ -33,7 +34,7 @@ pub(crate) type StationSlot = Arc<Mutex<Option<Arc<Station>>>>;
 /// Asks the running station to do `word` ("rebuild" the site, "update" itself): `bench-runner station --rebuild` and
 /// `--update`, e.g. from a post-merge hook or install-station.ps1.
 pub fn ask_instance(word: &str, what: &str) -> anyhow::Result<()> {
-    if station::send_instance(station::instance_port(), word) {
+    if instance::send(&instance::station_name(), word) {
         println!("asked the running station to {what}; see its log");
         Ok(())
     } else {
@@ -43,10 +44,11 @@ pub fn ask_instance(word: &str, what: &str) -> anyhow::Result<()> {
 
 pub fn run(config_path: PathBuf, minimized: bool) -> anyhow::Result<()> {
     crate::crash::mark_window_app();
-    let Some(listener) = claim_single_instance(station::instance_port()) else {
+    let cfg = station::load_config(&config_path).or_else(|| station::find_checkout().map(StationConfig::for_checkout));
+    let log_file = cfg.as_ref().map(|c| c.state_dir().join(station::STATION_LOG));
+    let Some(instance) = claim_or_show(&instance::station_name(), "Blender-Bench Station", log_file.as_deref())? else {
         return Ok(());
     };
-    let cfg = station::load_config(&config_path).or_else(|| station::find_checkout().map(StationConfig::for_checkout));
     let station: StationSlot = Arc::default();
     // Services start before (and outside) the window, so a window that dies leaves them running.
     if let Some(cfg) = cfg.clone().filter(|c| c.check().is_ok()) {
@@ -57,7 +59,7 @@ pub fn run(config_path: PathBuf, minimized: bool) -> anyhow::Result<()> {
     }
     let window = {
         let station = station.clone();
-        move || open_window(config_path, cfg, listener, station, minimized)
+        move || open_window(config_path, cfg, instance, station, minimized)
     };
     match guard_window(window) {
         Ok(closed) => {
@@ -95,7 +97,7 @@ fn relaunch_quietly() -> anyhow::Result<()> {
     Ok(())
 }
 
-fn open_window(config_path: PathBuf, cfg: Option<StationConfig>, listener: std::net::TcpListener, station: StationSlot, minimized: bool) -> anyhow::Result<()> {
+fn open_window(config_path: PathBuf, cfg: Option<StationConfig>, instance: Instance, station: StationSlot, minimized: bool) -> anyhow::Result<()> {
     // Never activated on creation: the station starts with Windows and restarts itself while the user works.
     let zoom = station::clamp_zoom(cfg.as_ref().and_then(|c| c.zoom));
     // The window is sized for the zoom, so the page opens at the width it was designed for (never taller than a
@@ -125,7 +127,7 @@ fn open_window(config_path: PathBuf, cfg: Option<StationConfig>, listener: std::
             let show = Arc::new(AtomicBool::new(false));
             {
                 let (show, ctx, station) = (show.clone(), cc.egui_ctx.clone(), station.clone());
-                listen_instance(listener, move |word| match word {
+                instance.listen(move |word| match word {
                     "show" => {
                         show.store(true, Ordering::Relaxed);
                         ctx.request_repaint();

@@ -239,6 +239,7 @@ async fn cli_main(cmd: Cmd) -> Result<()> {
             std::process::exit(bench_runner::station::self_update::run_guard(&exe, &old, &ok, &state_dir, &args));
         }
         Cmd::Station { config, .. } => {
+            use bench_runner::instance;
             use bench_runner::station::{self, StationConfig};
             let path = config.unwrap_or_else(station::default_config_path);
             let cfg = match station::load_config(&path) {
@@ -254,11 +255,15 @@ async fn cli_main(cmd: Cmd) -> Result<()> {
             cfg.check().map_err(anyhow::Error::msg)?;
             // One station per machine, window or not: a second one would adopt the first one's console and site,
             // and its Ctrl+C would stop them.
-            let instance = station::claim_instance().context("a station is already running on this PC")?;
+            let instance = match instance::claim(&instance::station_name()) {
+                instance::Claim::Held(instance) => instance,
+                instance::Claim::Taken => anyhow::bail!("a station is already running on this PC"),
+                instance::Claim::Failed(e) => return Err(anyhow::Error::new(e).context("could not take the station's single-instance pipe")),
+            };
             let st = station::Station::start(cfg, path);
             {
                 let st = st.clone();
-                station::listen_instance(instance, move |word| st.on_command(word));
+                instance.listen(move |word| st.on_command(word));
             }
             tokio::signal::ctrl_c().await?;
             st.quit();

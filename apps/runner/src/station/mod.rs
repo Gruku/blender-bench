@@ -22,16 +22,6 @@ use std::{
 use tokio::sync::watch;
 
 pub const DEFAULT_WEB_PORT: u16 = 3001;
-/// Loopback port that keeps one station per machine, window or not (the runner window uses 47651). Not 47652: the
-/// console's runner-script tests start setup-and-start-runner.ps1 with -TlsPort 47652, which kills whatever holds it.
-pub const INSTANCE_PORT: u16 = 47661;
-/// Test seam (like BENCH_RUNNER_UV): another instance port, so a scratch station never meets the live one.
-pub const INSTANCE_PORT_ENV: &str = "BENCH_STATION_INSTANCE_PORT";
-
-/// The single-instance port: INSTANCE_PORT, or the one INSTANCE_PORT_ENV names.
-pub fn instance_port() -> u16 {
-    std::env::var(INSTANCE_PORT_ENV).ok().and_then(|v| v.trim().parse().ok()).unwrap_or(INSTANCE_PORT)
-}
 pub const DEFAULT_CONSOLE_PORT: u16 = 8766;
 /// After a station update is installed it waits this long for site builds, a publish or a tools install to finish
 /// before handing over; past the limit the update is undone.
@@ -261,41 +251,6 @@ impl StationConfig {
             head_every: Duration::from_secs(20),
         }
     }
-}
-
-/// Holds the single-instance port, or None when another station already does.
-pub fn claim_instance() -> Option<std::net::TcpListener> {
-    // A station started by an update begins while the old one is still letting go of the port.
-    let tries = if std::env::var_os(crate::update::RELAUNCH_ENV).is_some() { 40 } else { 1 };
-    for i in 0..tries {
-        if let Ok(l) = std::net::TcpListener::bind(("127.0.0.1", instance_port())) {
-            return Some(l);
-        }
-        if i + 1 < tries {
-            std::thread::sleep(Duration::from_millis(250));
-        }
-    }
-    None
-}
-
-/// Reads one short word per connection on a single-instance port ("show", the station's "rebuild").
-pub fn listen_instance(listener: std::net::TcpListener, on_word: impl Fn(&str) + Send + 'static) {
-    use std::io::Read;
-    std::thread::spawn(move || {
-        for stream in listener.incoming().flatten() {
-            let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
-            let mut buf = Vec::new();
-            if (&stream).take(16).read_to_end(&mut buf).is_ok() {
-                on_word(String::from_utf8_lossy(&buf).trim());
-            }
-        }
-    });
-}
-
-/// Sends one word to whatever holds a single-instance port; false when nothing does.
-pub fn send_instance(port: u16, word: &str) -> bool {
-    use std::io::Write;
-    std::net::TcpStream::connect(("127.0.0.1", port)).and_then(|mut s| s.write_all(word.as_bytes())).is_ok()
 }
 
 pub fn looks_like_checkout(dir: &Path) -> bool {

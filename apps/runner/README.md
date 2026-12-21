@@ -100,7 +100,7 @@ PowerShell windows and a Next dev server:
   does when a station is running). After a confirm step that names the version, revision and exe path, the station builds the
   release exe (`install-station.ps1 -BuildOnly`, below-normal priority, output in the Station log), checks that it runs, swaps
   it over itself (the running exe is renamed to `.old`, the new one copied in: the same swap the runner's hub update uses)
-  and starts it. The new process waits for the single-instance port, then **adopts the running console and the site server**,
+  and starts it. The new process waits for the single-instance pipe, then **adopts the running console and the site server**,
   exactly like the restart after a window crash, so a running eval is not interrupted and the site stays up. A failed build or
   install changes nothing and shows the last output lines. A small guard process (the old exe's `station-guard`) watches the
   new station: if nothing answers on the station port within 25 s and it never confirms it is up, it puts the old exe and build
@@ -137,7 +137,7 @@ PowerShell windows and a Next dev server:
   minutes), and never while a runner publish (`/api/dev/runner-publish`, which lives in that server) runs in it: publish
   calls keep going to that server until the publish ends (cap 90 min), and a rebuild into its slot waits. Starting and
   retiring servers are listed in `state.json`, so a station that dies mid-swap leaves them to the next one to stop.
-- One station per PC, window or `--no-window` (single-instance port 47661). The proxy caps open connections at 256.
+- One station per PC, window or `--no-window` (single-instance pipe `blender-bench-station`, the runner window's is `blender-bench-runner`; `BENCH_STATION_INSTANCE` names another for a scratch station). A start that cannot take its pipe says why in a message box and the log. The proxy caps open connections at 256.
 - The window never activates itself; only launching the exe again brings it forward. A window crash leaves the
   services running and the station restarts itself when no build runs, adopting the console and the site server
   (`.runner/station/state.json`). Quit stops everything (asks twice while an eval or a build runs).

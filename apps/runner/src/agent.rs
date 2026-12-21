@@ -539,6 +539,11 @@ fn state_dir(cfg: &AgentConfig) -> Option<PathBuf> {
     }
 }
 
+#[cfg(windows)]
+pub(crate) fn log_file(cfg: &AgentConfig) -> Option<PathBuf> {
+    state_dir(cfg).map(|dir| dir.join(LOG_FILE))
+}
+
 /// Runs forever: update check, console supervisor, status poller, hub relay.
 pub async fn run(cfg: AgentConfig, shared: Arc<Shared>) -> Result<()> {
     let cfg = Arc::new(cfg);

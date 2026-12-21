@@ -1,15 +1,14 @@
 // User intent: a click-through window for the runner — fill in hub/token/folder once, then see status and start/stop/update without a terminal.
 use crate::agent::{self, AgentConfig, Shared};
+use crate::instance::{self, Claim, Instance};
 use crate::progress::JobRow;
 use crate::runner_view::{self, Form, RunnerAction, RunnerUi, RunnerView};
 use crate::ui::{apply_theme, GROUND_5};
 use crate::update;
 use eframe::egui;
 use std::{
-    io::Write,
-    net::{TcpListener, TcpStream},
     collections::HashMap,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc,
@@ -17,8 +16,6 @@ use std::{
     time::Duration,
 };
 
-/// Loopback port used only to keep one window per machine and to bring it forward.
-const INSTANCE_PORT: u16 = 47651;
 const AUTOSTART_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
 const AUTOSTART_VALUE: &str = "BlenderBenchRunner";
 #[cfg(windows)]
@@ -31,7 +28,8 @@ pub(crate) const RELAUNCH_RETRY: Duration = Duration::from_secs(300);
 
 pub fn run(config_path: PathBuf) -> anyhow::Result<()> {
     crate::crash::mark_window_app();
-    let Some(listener) = claim_single_instance(INSTANCE_PORT) else {
+    let log_file = std::fs::read_to_string(&config_path).ok().and_then(|t| toml::from_str::<AgentConfig>(&t).ok()).and_then(|c| agent::log_file(&c));
+    let Some(instance) = claim_or_show(instance::RUNNER, "Blender-Bench Runner", log_file.as_deref())? else {
         return Ok(());
     };
     // Created outside the window so the agent outlives a window that dies.
@@ -39,7 +37,7 @@ pub fn run(config_path: PathBuf) -> anyhow::Result<()> {
     let agent_started = Arc::new(AtomicBool::new(false));
     let window = {
         let (shared, agent_started) = (shared.clone(), agent_started.clone());
-        move || open_window(config_path, listener, shared, agent_started)
+        move || open_window(config_path, instance, shared, agent_started)
     };
     match guard_window(window) {
         Ok(closed) => closed,
@@ -92,7 +90,7 @@ pub(crate) fn keep_headless(shared: &Shared, idle: impl Fn() -> bool, poll: Dura
     }
 }
 
-fn open_window(config_path: PathBuf, listener: TcpListener, shared: Arc<Shared>, agent_started: Arc<AtomicBool>) -> anyhow::Result<()> {
+fn open_window(config_path: PathBuf, instance: Instance, shared: Arc<Shared>, agent_started: Arc<AtomicBool>) -> anyhow::Result<()> {
     let existing = std::fs::read_to_string(&config_path)
         .ok()
         .and_then(|t| toml::from_str::<AgentConfig>(&t).ok());
@@ -113,7 +111,7 @@ fn open_window(config_path: PathBuf, listener: TcpListener, shared: Arc<Shared>,
             let ctx = cc.egui_ctx.clone();
             shared.set_on_change(move || ctx.request_repaint());
             let show = Arc::new(AtomicBool::new(false));
-            listen_for_show(listener, show.clone(), cc.egui_ctx.clone());
+            listen_for_show(instance, show.clone(), cc.egui_ctx.clone());
             let mut app = RunnerApp::new(config_path, existing, shared, show, agent_started);
             if let Some(cfg) = app.config.clone() {
                 app.start(cfg);
@@ -132,23 +130,23 @@ pub(crate) fn dev_window_pos() -> Option<(f32, f32)> {
 }
 
 /// Holds the instance port, or (when another window owns it) asks that window to come forward and returns None.
-pub(crate) fn claim_single_instance(port: u16) -> Option<TcpListener> {
-    // A relaunch after update starts before the old process has exited; give it time to let go.
-    let tries = if std::env::var_os(update::RELAUNCH_ENV).is_some() { 40 } else { 1 };
-    for _ in 0..tries {
-        if let Ok(l) = TcpListener::bind(("127.0.0.1", port)) {
-            return Some(l);
-        }
-        std::thread::sleep(Duration::from_millis(250));
+pub(crate) fn claim_or_show(name: &str, app: &str, log_file: Option<&Path>) -> anyhow::Result<Option<Instance>> {
+    let why = match instance::claim(name) {
+        Claim::Held(instance) => return Ok(Some(instance)),
+        Claim::Taken if instance::send(name, "show") => return Ok(None),
+        Claim::Taken => "another copy is running but does not answer; end bench-runner.exe in Task Manager and start it again".to_owned(),
+        Claim::Failed(e) => format!("Windows refused its single-instance pipe {name}: {e}"),
+    };
+    let message = format!("{app} could not start: {why}");
+    if let Some(path) = log_file {
+        agent::append_log_file(path, &message);
     }
-    if let Ok(mut s) = TcpStream::connect(("127.0.0.1", port)) {
-        let _ = s.write_all(b"show");
-    }
-    None
+    rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title(app).set_description(&message).show();
+    anyhow::bail!(message)
 }
 
-pub(crate) fn listen_for_show(listener: TcpListener, show: Arc<AtomicBool>, ctx: egui::Context) {
-    crate::station::listen_instance(listener, move |word| {
+pub(crate) fn listen_for_show(instance: Instance, show: Arc<AtomicBool>, ctx: egui::Context) {
+    instance.listen(move |word| {
         if word == "show" {
             show.store(true, Ordering::Relaxed);
             ctx.request_repaint();
