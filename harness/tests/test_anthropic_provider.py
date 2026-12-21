@@ -129,6 +129,8 @@ def no_sleep(monkeypatch):
     ("anthropic/claude-sonnet-5", "claude-sonnet-5"),
     ("anthropic/claude-fable-5", "claude-fable-5"),
     ("anthropic/claude-opus-5.5", "claude-opus-5-5"),
+    ("anthropic/claude-opus-5.6", "claude-opus-5-6"),
+    ("anthropic/claude-sonnet-5.6", "claude-sonnet-5-6"),
 ])
 def test_api_model_id_strips_prefix_and_dashes_dots(model, expected):
     assert api_model_id(model) == expected
@@ -156,6 +158,12 @@ def test_every_anthropic_contestant_has_a_known_profile():
     ("claude-opus-5-5", {"effort": "max"},
      {"thinking": {"type": "adaptive", "display": "summarized"},
       "output_config": {"effort": "max"}}),
+    ("claude-opus-5-6", {"effort": "xhigh"},
+     {"thinking": {"type": "adaptive", "display": "summarized"},
+      "output_config": {"effort": "xhigh"}}),
+    ("claude-sonnet-5-6", {"effort": "medium"},
+     {"thinking": {"type": "adaptive", "display": "summarized"},
+      "output_config": {"effort": "medium"}}),
     # No reasoning: adaptive-default models get their default spelled out
     # (equivalent to omission) so summaries show; opt-in models get nothing.
     ("claude-sonnet-5", None, {"thinking": {"type": "adaptive", "display": "summarized"}}),

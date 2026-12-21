@@ -46,9 +46,10 @@ _PER_MTOK = Decimal(1_000_000)
 # standard price.
 _US_GEO_MULTIPLIER = Decimal("1.1")
 _INFERENCE_GEO_MODELS = frozenset({
-    "claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-opus-5-5", "claude-opus-5",
+    "claude-fable-5-2", "claude-fable-5-1", "claude-fable-5",
+    "claude-opus-5-6", "claude-opus-5-5", "claude-opus-5",
     "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6",
-    "claude-sonnet-5-5", "claude-sonnet-5", "claude-sonnet-4-6", "claude-haiku-5-5",
+    "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-sonnet-5", "claude-sonnet-4-6", "claude-haiku-5-5",
 })
 _STANDARD_TIERS = (None, "standard")
 
@@ -75,11 +76,13 @@ ANTHROPIC_PRICES_USD_PER_MTOK: dict[str, AnthropicPrice] = {
     "claude-fable-5-2":  _p("8",    "10",     "16",   "0.20", "40"),
     "claude-fable-5-1":  _p("10",   "12.50",  "20",   "0.25", "50"),
     "claude-fable-5":    _p("10",   "12.50",  "20",   "1",    "50"),
+    "claude-opus-5-6":   _p("4",    "5",      "8",    "0.20", "20"),  # fetched 2026-12-21
     "claude-opus-5-5":   _p("4",    "5",      "8",    "0.20", "20"),
     "claude-opus-5":     _p("5",    "6.25",   "10",   "0.50", "25"),
     "claude-opus-4-8":   _p("5",    "6.25",   "10",   "0.50", "25"),
     "claude-opus-4-7":   _p("5",    "6.25",   "10",   "0.50", "25"),
     "claude-opus-4-6":   _p("5",    "6.25",   "10",   "0.50", "25"),
+    "claude-sonnet-5-6": _p("2",    "2.50",   "4",    "0.10", "10"),  # fetched 2026-12-21
     "claude-sonnet-5-5": _p("2",    "2.50",   "4",    "0.10", "10"),
     "claude-sonnet-5":   _p("2",    "2.50",   "4",    "0.20", "10"),
     "claude-sonnet-4-6": _p("3",    "3.75",   "6",    "0.30", "15"),

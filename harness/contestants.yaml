@@ -175,3 +175,19 @@ contestants:
     model: openai/gpt-6.3-astra
     vision: true
     reasoning: {effort: xhigh}
+  - slug: claude-opus-5.6/think-medium
+    model: anthropic/claude-opus-5.6
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-opus-5.6/think-xhigh
+    model: anthropic/claude-opus-5.6
+    vision: true
+    reasoning: {effort: xhigh}
+  - slug: claude-sonnet-5.6/think-medium
+    model: anthropic/claude-sonnet-5.6
+    vision: true
+    reasoning: {effort: medium}
+  - slug: claude-sonnet-5.6/think-xhigh
+    model: anthropic/claude-sonnet-5.6
+    vision: true
+    reasoning: {effort: xhigh}

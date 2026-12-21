@@ -188,10 +188,10 @@ def test_every_anthropic_contestant_is_priced():
 
 
 def test_cache_read_rates_follow_published_multipliers():
-    # 0.1x base input except Fable 5.1/5.2 (0.025x) and Opus/Sonnet 5.5 (0.05x).
+    # 0.1x base input except Fable 5.1/5.2 (0.025x) and Opus/Sonnet 5.5/5.6 (0.05x).
     special = {"claude-fable-5-2": "0.025", "claude-fable-5-1": "0.025",
-               "claude-opus-5-5": "0.05",
-               "claude-sonnet-5-5": "0.05"}
+               "claude-opus-5-6": "0.05", "claude-opus-5-5": "0.05",
+               "claude-sonnet-5-6": "0.05", "claude-sonnet-5-5": "0.05"}
     for model, price in ANTHROPIC_PRICES_USD_PER_MTOK.items():
         expected = Decimal(special.get(model, "0.1"))
         assert price.cache_read / price.input == expected, model
