@@ -106,6 +106,8 @@ try {
     Copy-RuntimeFile "tools/splat-spike/splat_error.py"
     Copy-RuntimeFile "tools/splat-spike/view_planner.py"
     Copy-RuntimeFile "tools/splat-spike/anchor_views.py"
+    Copy-RuntimeFile "tools/splat-spike/plan_quality.py"
+    Copy-RuntimeFile "tools/splat-spike/sky_shell.py"
     Copy-RuntimeFile "tools/splat-spike/sky_equirect.py"
     Copy-RuntimeFile "tools/splat-spike/eval_dataset.py"
     Copy-RuntimeFile "tools/splat-spike/score_heldout.py"
