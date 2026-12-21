@@ -23,8 +23,6 @@
     "tools/splat-spike/splat_error.py",
     "tools/splat-spike/view_planner.py",
     "tools/splat-spike/anchor_views.py",
-    "tools/splat-spike/plan_quality.py",
-    "tools/splat-spike/sky_shell.py",
     "tools/splat-spike/sky_equirect.py",
     "tools/splat-spike/eval_dataset.py",
     "tools/splat-spike/score_heldout.py",
