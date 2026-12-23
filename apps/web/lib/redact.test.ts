@@ -17,6 +17,34 @@ describe("redactText (shared fixture with transcript_safety.redact_text)", () =>
   }
 });
 
+describe("credential shapes are blanked before anything is served", () => {
+  for (const [prefix, length] of [
+    ["AQ.", 50],
+    ["GOCSPX-", 28],
+    ["glpat-", 20],
+    ["hf_", 34],
+    ["xai-", 80],
+    ["gsk_", 52],
+    ["rpa_", 42],
+    ["r8_", 37],
+    ["lin_api_", 40],
+    ["npm_", 36],
+    ["sk_live_", 24],
+    ["github_pat_", 60],
+    ["ASIA", 16],
+  ] as const) {
+    it(prefix, () => expect(redactForPublic("k=" + prefix + "0".repeat(length), {})).toBe("k=<secret>"));
+  }
+});
+
+it("a short key prefix in the middle of base64 is not a credential, after an escaped newline it is", () => {
+  const key = "hf_" + "0".repeat(40);
+  expect(redactForPublic("Zq3" + key, {})).toBe("Zq3" + key);
+  for (const escape of [String.raw`\n`, String.fromCharCode(92) + "u" + "003d", "%3D"]) {
+    expect(redactForPublic("a" + escape + key, {})).toBe("a" + escape + "<secret>");
+  }
+});
+
 describe("public serving switch", () => {
   const leak = String.raw`C:\\Users\\alice\\Downloads\\Telegram Desktop\\blender-bench-runner-windows\\x.py`;
   it("redacts when not BENCH_DEV, with server terms and secrets", () => {

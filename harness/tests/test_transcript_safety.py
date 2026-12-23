@@ -1,6 +1,8 @@
 import base64
 import random
 
+import pytest
+
 from blenderbench.transcript_safety import (
     Finding,
     known_secret_values,
@@ -154,13 +156,39 @@ FAKE = {
     "slack-token": "xoxb-" + "0" * 16,
     "private-key": "-----BEGIN RSA " + "PRIVATE KEY-----",
     "authorization-bearer": "Authorization: Bearer abcdef0123456789",
+    "google-auth-key": "AQ." + "0" * 50,
+    "google-client-secret": "GOCSPX-" + "0" * 28,
+    "gitlab-token": "glpat-" + "0" * 20,
+    "huggingface-token": "hf_" + "0" * 34,
+    "xai-key": "xai-" + "0" * 80,
+    "groq-key": "gsk_" + "0" * 52,
+    "runpod-key": "rpa_" + "0" * 42,
+    "replicate-token": "r8_" + "0" * 37,
+    "linear-key": "lin_api_" + "0" * 40,
+    "npm-token": "npm_" + "0" * 36,
+    "stripe-key": "sk_live_" + "0" * 24,
 }
+
+
+@pytest.mark.parametrize("sample", ["github_pat_" + "0" * 60, "ghr_" + "0" * 36, "ASIA" + "0" * 16, "xapp-" + "0" * 30])
+def test_scan_detects_other_forms_of_known_providers(sample):
+    assert scan_text(sample, [])
 
 
 def test_scan_detects_each_known_pattern():
     for name, sample in FAKE.items():
         found = {f.pattern for f in scan_text(f'{{"v": "{sample}"}}', [])}
         assert name in found, f"{name} not detected in {sample!r}"
+
+
+@pytest.mark.parametrize("prefix", ["ghp_", "github_pat_", "xoxb-", "xapp-", "AQ.", "GOCSPX-", "hf_", "gsk_", "rpa_", "r8_", "npm_",
+                                    "lin_api_", "sk_live_", "rk_live_", "xai-", "glpat-"])
+def test_short_prefixes_count_as_keys_only_at_the_start_of_a_word(prefix):
+    key = prefix + "0" * 60
+    assert scan_text(f'"{key}"', [])
+    for escape in (chr(92) + "n", chr(92) + "u" + "003d", "%3D"):
+        assert scan_text("text" + escape + key, []), escape
+    assert scan_text('"Zq3' + key + '"', []) == []
 
 
 def test_scan_detects_bearer_header_as_json_encoded():

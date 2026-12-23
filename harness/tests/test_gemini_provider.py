@@ -102,11 +102,11 @@ class FakeAuth(Credentials):
 
     def __init__(self):
         super().__init__()
-        self.token = "ya29.fake-access-token-0123456789"
+        self.token = "fake-access-token"
         self.expiry = None
 
     def refresh(self, request):
-        self.token = "ya29.fake-access-token-0123456789"
+        self.token = "fake-access-token"
 
     @property
     def valid(self):
@@ -592,7 +592,7 @@ async def test_vertex_backend_uses_project_location_and_adc_token():
     assert str(request.url) == (
         "https://aiplatform.googleapis.com/v1/projects/my-proj/locations/global/"
         "publishers/google/models/gemini-4-argon:streamGenerateContent?alt=sse")
-    assert request.headers["authorization"] == "Bearer ya29.fake-access-token-0123456789"
+    assert request.headers["authorization"] == "Bearer fake-access-token"
     assert "x-goog-api-key" not in request.headers
     assert turn.text == "DONE"
 

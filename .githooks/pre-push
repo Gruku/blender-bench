@@ -1,0 +1,10 @@
+#!/bin/sh
+root=$(git rev-parse --show-toplevel) || exit 1
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+  uv run --locked --project "$root/harness" --with zstandard==0.25.0 bench scan-public \
+    --repo "$root" --rev "$local_sha" --require-markers </dev/null || {
+    echo "pre-push: nothing was pushed." >&2
+    exit 1
+  }
+done

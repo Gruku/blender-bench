@@ -75,6 +75,12 @@ function termRe(terms: string[]): RegExp | null {
     /(?![\w-])/.source, "gi");
 }
 
+/** transcript_safety._standalone: the prefix starts a word or follows a JSON or URL escape (it also turns up inside base64). */
+function standalone(prefix: string, body: string): RegExp {
+  const starts = ["(?<![A-Za-z0-9_-]", "(?<=\\\\[nrt]", "(?<=\\\\u[0-9A-Fa-f]{4}", "(?<=%[0-9A-Fa-f]{2}"];
+  return new RegExp(prefix + "(?:" + starts.map((s) => s + prefix + ")").join("|") + ")" + body, "g");
+}
+
 /** Credential shapes: transcript_safety._RAW_PATTERNS + _PATTERNS. */
 const SECRET_RES: RegExp[] = [
   /sk-[A-Za-z0-9_-]{0,200}T3BlbkFJ[A-Za-z0-9_-]{8,}/g,
@@ -82,11 +88,25 @@ const SECRET_RES: RegExp[] = [
   /sk-ant-[A-Za-z0-9_-]{20,}/g,
   /sk-(?:proj|svcacct|admin|None)-[A-Za-z0-9_-]{20,}/g,
   /sk-[A-Za-z0-9]{20,}/g,
-  /gh[pous]_[A-Za-z0-9]{30,}/g,
-  /AKIA[0-9A-Z]{16}/g,
-  /xox[baprs]-[A-Za-z0-9-]{10,}/g,
+  standalone("gh[pousr]_", "[A-Za-z0-9]{30,}"),
+  standalone("github_pat_", "[A-Za-z0-9_]{40,}"),
+  /(?:AKIA|ASIA)[0-9A-Z]{16}/g,
+  standalone("xox[baprs]-", "[A-Za-z0-9-]{10,}"),
+  standalone("xapp-", "[A-Za-z0-9-]{20,}"),
+  standalone("hf_", "[A-Za-z0-9]{30,}"),
+  standalone("gsk_", "[A-Za-z0-9]{40,}"),
+  standalone("rpa_", "[A-Za-z0-9]{30,}"),
+  standalone("r8_", "[A-Za-z0-9]{37}"),
+  standalone("npm_", "[A-Za-z0-9]{36}"),
+  standalone("lin_api_", "[A-Za-z0-9]{30,}"),
+  standalone("sk_live_", "[A-Za-z0-9]{20,}"),
+  standalone("rk_live_", "[A-Za-z0-9]{20,}"),
+  standalone("xai-", "[A-Za-z0-9]{40,}"),
+  standalone("glpat-", "[A-Za-z0-9_-]{20,}"),
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/g,
   /AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/g,
+  standalone("AQ\\.", "[A-Za-z0-9_-]{30,}"),
+  standalone("GOCSPX-", "[A-Za-z0-9_-]{20,}"),
   /private_key_id\\*"\s*:\s*\\*"[0-9a-f]{40}/g,
   /refresh_token\\*"\s*:\s*\\*"1\/\/[0-9A-Za-z_-]{20,}/g,
   /ya29\.[0-9A-Za-z_-]{20,}/g,
@@ -96,10 +116,12 @@ const SECRET_RES: RegExp[] = [
 /** One literal per SECRET_RES shape (case as written): a shape whose literal is absent cannot match. */
 const SECRET_LITERALS = [
   ["T3BlbkFJ"], ["sk-or-v1-"], ["sk-ant-"], ["sk-proj-", "sk-svcacct-", "sk-admin-", "sk-None-"], ["sk-"],
-  ["ghp_", "gho_", "ghu_", "ghs_"], ["AKIA"], ["xox"], ["-----BEGIN"], ["AIza"], ["private_key_id"], ["refresh_token"],
+  ["ghp_", "gho_", "ghu_", "ghs_", "ghr_"], ["github_pat_"], ["AKIA", "ASIA"], ["xox"], ["xapp-"], ["hf_"], ["gsk_"], ["rpa_"], ["r8_"], ["npm_"],
+  ["lin_api_"], ["sk_live_"], ["rk_live_"], ["xai-"], ["glpat-"], ["-----BEGIN"], ["AIza"], ["AQ."], ["GOCSPX-"],
+  ["private_key_id"], ["refresh_token"],
   ["ya29."], ["Authorization"],
 ];
-const SECRET_GATE = /sk-|gh[pous]_|AKIA|xox[baprs]-|-----BEGIN|AIza|private_key_id|refresh_token|ya29\.|Authorization/;
+const SECRET_GATE = new RegExp(SECRET_LITERALS.flat().map(escapeRe).join("|"));
 
 /** The credential replaced; a match spanning a JSON key and quotes keeps all but the token (valid JSON). */
 function blankSecret(match: string): string {

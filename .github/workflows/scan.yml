@@ -1,0 +1,14 @@
+name: Scan for keys and personal details
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --locked --with zstandard==0.25.0 bench scan-public --repo .. --rev HEAD
+        working-directory: harness

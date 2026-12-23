@@ -22,6 +22,14 @@ HOME_PLACEHOLDER = "<home>"
 _SECRET_NAME_RE = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL", re.IGNORECASE)
 _MIN_SECRET_LEN = 8
 
+def _standalone(prefix: str, body: str) -> re.Pattern[str]:
+    """'prefix' (fixed-width regex) then 'body', where the prefix starts a word or follows a JSON or URL escape.
+    Prefixes also turn up by chance inside URL-safe base64. The check sits after the prefix because a leading
+    lookbehind disables the fast literal search."""
+    starts = ("(?<![A-Za-z0-9_-]", r"(?<=\\[nrt]", r"(?<=\\u[0-9A-Fa-f]{4}", "(?<=%[0-9A-Fa-f]{2}")
+    return re.compile(prefix + "(?:" + "|".join(s + prefix + ")" for s in starts) + ")" + body)
+
+
 # Known secret shapes. Every pattern is LENGTH-ANCHORED: a transcript carries
 # ~450KB+ of base64 image payload, and an unanchored pattern would drown the
 # report in false positives. Standard base64 has no '-' or '_', which is what
@@ -37,15 +45,29 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
      re.compile(r"sk-(?:proj|svcacct|admin|None)-[A-Za-z0-9_-]{20,}")),
     # Legacy OpenAI keys -- and other providers' `sk-` keys.
     ("openai-key", re.compile(r"sk-[A-Za-z0-9]{20,}")),
-    ("github-token", re.compile(r"gh[pous]_[A-Za-z0-9]{30,}")),
-    ("aws-access-key-id", re.compile(r"AKIA[0-9A-Z]{16}")),
-    ("slack-token", re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}")),
+    ("github-token", _standalone("gh[pousr]_", r"[A-Za-z0-9]{30,}")),
+    ("github-fine-grained-token", _standalone("github_pat_", r"[A-Za-z0-9_]{40,}")),
+    ("aws-access-key-id", re.compile(r"(?:AKIA|ASIA)[0-9A-Z]{16}")),
+    ("slack-token", _standalone("xox[baprs]-", r"[A-Za-z0-9-]{10,}")),
+    ("slack-app-token", _standalone("xapp-", r"[A-Za-z0-9-]{20,}")),
+    ("huggingface-token", _standalone("hf_", r"[A-Za-z0-9]{30,}")),
+    ("groq-key", _standalone("gsk_", r"[A-Za-z0-9]{40,}")),
+    ("runpod-key", _standalone("rpa_", r"[A-Za-z0-9]{30,}")),
+    ("replicate-token", _standalone("r8_", r"[A-Za-z0-9]{37}")),
+    ("npm-token", _standalone("npm_", r"[A-Za-z0-9]{36}")),
+    ("linear-key", _standalone("lin_api_", r"[A-Za-z0-9]{30,}")),
+    ("stripe-key", _standalone("sk_live_", r"[A-Za-z0-9]{20,}")),
+    ("stripe-restricted-key", _standalone("rk_live_", r"[A-Za-z0-9]{20,}")),
+    ("xai-key", _standalone("xai-", r"[A-Za-z0-9]{40,}")),
+    ("gitlab-token", _standalone("glpat-", r"[A-Za-z0-9_-]{20,}")),
     ("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     # Google API keys (Gemini API, and every other Google Cloud API key) are
     # "AIza" + 35 URL-safe characters. Right-anchored: inside a base64 blob
     # the 40th character is almost always another key character, which keeps
     # the pattern quiet on images; left-anchoring would miss `\nAIza...`.
     ("google-api-key", re.compile(r"AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])")),
+    ("google-auth-key", _standalone(r"AQ\.", r"[A-Za-z0-9_-]{30,}")),
+    ("google-client-secret", _standalone("GOCSPX-", r"[A-Za-z0-9_-]{20,}")),
     # A Google service-account key file (JSON). Its private key is caught by
     # "private-key" above; the key id is the other field unique to that file.
     ("google-service-account",

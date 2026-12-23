@@ -1558,6 +1558,36 @@ def _cmd_publish_delta(args) -> int:
     return 0
 
 
+def _cmd_scan_public(args) -> int:
+    from .public_scan import ALLOW_FILE, Allowances, PublicScanner, load_markers, local_credentials
+
+    repo = Path(args.repo).resolve()
+    allow_file = repo / ALLOW_FILE
+    allowed = Allowances.parse(allow_file.read_text(encoding="utf-8")) if allow_file.is_file() else Allowances()
+    credentials, markers = local_credentials(), load_markers()
+    if args.require_markers and not markers:
+        print("scan-public: no private markers file found, so names, PC paths and addresses cannot be checked")
+        return 2
+    scanner = PublicScanner(credentials, markers, allowed)
+    try:
+        if not args.files_only:
+            scanner.scan_history(repo, args.rev)
+        for name in args.file:
+            scanner.scan_bytes(Path(name).read_bytes(), Path(name).name)
+    except (OSError, RuntimeError) as exc:
+        print(f"scan-public: could not finish: {exc}")
+        return 2
+    report = scanner.report
+    for finding in sorted(report.findings):
+        blob = f" (blob {finding.blob})" if finding.blob else ""
+        print(f"FOUND {finding.pattern}: {finding.where}:{finding.line}{blob}")
+    for name in sorted(report.not_inspected):
+        print(f"NOT INSPECTED (compressed): {name}")
+    print(f"scan-public: {report.checked} items checked against key shapes, {len(credentials)} local credentials "
+          f"and {len(markers)} private markers; {len(report.findings)} problem(s)")
+    return 1 if report.findings else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bench")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1938,6 +1968,18 @@ def main(argv: list[str] | None = None) -> int:
         "--remote", required=True,
         help="file of '<unit_id> <digest>' lines produced by the remote lister")
     p_pd.set_defaults(func=_cmd_publish_delta)
+
+    p_scan = sub.add_parser(
+        "scan-public",
+        help="check a public repo for keys and personal details: every file version in its history, commit details and "
+             "release files (exit 1 on a finding; values are never printed)")
+    p_scan.add_argument("--repo", default=str(REPO_ROOT), help="repository to check")
+    p_scan.add_argument("--rev", default="HEAD", help="check everything reachable from this revision")
+    p_scan.add_argument("--file", action="append", default=[], help="also check a release file (zips are opened); repeatable")
+    p_scan.add_argument("--files-only", action="store_true", help="skip the history and check only --file")
+    p_scan.add_argument("--require-markers", action="store_true",
+                        help="fail when the private markers file (~/.blender-bench/private-markers.txt) is missing")
+    p_scan.set_defaults(func=_cmd_scan_public)
 
     args = parser.parse_args(argv)
     return args.func(args)

@@ -1,0 +1,15 @@
+# Reviewed exceptions for "bench scan-public". A path entry covers personal-detail samples only;
+# a key-shaped string needs its exact blob, so any new version of the file is checked again.
+apps/runner/src/station/proxy.rs private-ip
+apps/runner/src/station/status.rs private-ip
+apps/web/components/RunnerConnectionPanel.tsx private-ip
+apps/web/lib/redact.ts unc-host
+apps/web/package-lock.json email
+THIRD-PARTY-NOTICES.txt email
+harness/blenderbench/transcript_safety.py home-path
+harness/blenderbench/transcript_safety.py unc-host
+harness/blenderbench/transcript_safety.py user-profile-path
+scripts/runner-remote.ps1 home-path
+scripts/runner-remote.ps1 private-ip
+scripts/runner-remote.ps1 user-profile-path
+blob:945c85e2ab3d8fbdb62b2ae4acb8f80eea3bb9f1 google-oauth-token

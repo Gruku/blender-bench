@@ -15,3 +15,9 @@ Contribute only work you can share under the applicable license in the README. F
 On Windows put Git for Windows’ bin directory first on PATH for the staging tests. WSL bash does not recognize drive-letter paths.
 
 The optional Windows runner tests use `cargo test --locked` in `apps/runner`. The GPU snapshot baselines are private and are excluded from this distribution. For the clip tool, follow its [setup guide](tools/clip-pipeline/README.md).
+
+## Keys and personal details
+
+GitHub checks every push with `uv run bench scan-public` (run from `harness`). It looks for API keys and personal details in every file version, commit message and author address. In tests, write `fake-google-key` instead of a key-shaped string, or build the shape at runtime (`"hf_" + "0" * 40`). Reviewed exceptions live in `.public-scan-allow`.
+
+To check before pushing, run `git config core.hooksPath .githooks` once and list your own private terms, one regular expression per line, in `~/.blender-bench/private-markers.txt`.
